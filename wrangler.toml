@@ -27,7 +27,7 @@ id = "42b3915256344ec082acbe5f99eca4b1"
 
 # Non-secret configuration (safe to keep in git)
 [vars]
-SHOPSITE_URL = "https://at-server.2d5ca0b9.workers.dev"
+SHOPSITE_URL = "https://at-server.amirrazagisaei2008.workers.dev"
 PUBLIC_CACHE_SECONDS = "60"
 RATE_LIMIT_WINDOW_SECONDS = "900"
 RATE_LIMIT_MAX = "600"
