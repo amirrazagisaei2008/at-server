@@ -1,0 +1,11 @@
+node_modules/
+.wrangler/
+.dev.vars
+*.log
+.DS_Store
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+public/assets/admin.bundle.js.map

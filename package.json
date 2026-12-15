@@ -1,0 +1,19 @@
+{
+  "name": "at-server-shop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AT server — فروشگاه آنلاین سرور و VPN گیمینگ روی Cloudflare Workers",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "start": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "migrations:local": "wrangler d1 migrations apply at-server1 --local",
+    "migrations:remote": "wrangler d1 migrations apply at-server1 --remote",
+    "typecheck": "node --check src/index.js && node --check public/assets/app.js && node --check public/assets/core.js && node --check public/assets/admin.js",
+    "test": "npm run typecheck"
+  },
+  "devDependencies": {
+    "wrangler": "^3.99.0"
+  }
+}

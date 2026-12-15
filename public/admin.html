@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>پنل مدیریت | AT server</title>
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#0E1117">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2319D3F3' stroke-width='2.2'%3E%3Crect x='2' y='3' width='20' height='7' rx='2'/%3E%3Crect x='2' y='14' width='20' height='7' rx='2'/%3E%3Ccircle cx='6' cy='6.5' r='1' fill='%2322C55E'/%3E%3Ccircle cx='6' cy='17.5' r='1' fill='%2322C55E'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+    <div id="toast-box" class="toast-box"></div>
+
+    <!-- ============ ورود مدیر ============ -->
+    <div id="admin-login-view" class="auth-wrap" style="display:none;">
+        <div class="auth-card">
+            <div class="row" style="gap:10px; margin-bottom:14px;">
+                <div class="brand-icon" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#19D3F3" stroke-width="2.2" stroke-linecap="round">
+                        <rect x="2" y="3" width="20" height="7" rx="2"></rect>
+                        <rect x="2" y="14" width="20" height="7" rx="2"></rect>
+                    </svg>
+                </div>
+                <div>
+                    <span class="brand-name" dir="ltr">AT server</span>
+                    <span class="brand-tagline">پنل مدیریت فروشگاه</span>
+                </div>
+            </div>
+            <h2>ورود مدیر</h2>
+            <p class="auth-sub">این مسیر بدون نشست معتبر مدیریتی هیچ دسترسی ندارد.</p>
+            <form onsubmit="return adminLogin(event)">
+                <div class="field">
+                    <label for="adm-email">ایمیل مدیر</label>
+                    <input type="email" id="adm-email" class="text-input" dir="ltr" required autocomplete="username">
+                </div>
+                <div class="field">
+                    <label for="adm-pass">رمز عبور</label>
+                    <input type="password" id="adm-pass" class="text-input" dir="ltr" required autocomplete="current-password" minlength="8">
+                </div>
+                <button type="submit" class="btn-cyan full" id="adm-login-btn">ورود به پنل</button>
+            </form>
+            <div class="auth-alt"><a href="/" class="link-cyan" style="text-decoration:none;">بازگشت به فروشگاه</a></div>
+            <div id="adm-login-err" class="notice danger hidden" style="margin-top:12px;"></div>
+        </div>
+    </div>
+
+    <!-- ============ ساخت اولین مدیر ============ -->
+    <div id="admin-bootstrap-view" class="auth-wrap" style="display:none;">
+        <div class="auth-card">
+            <h2>ساخت اولین حساب مدیر</h2>
+            <p class="auth-sub">هنوز حساب مدیری در سیستم وجود ندارد. اولین مدیر را بسازید (این مرحله فقط یک بار اجرا می‌شود).</p>
+            <form onsubmit="return adminBootstrap(event)">
+                <div class="field">
+                    <label for="bs-name">نام</label>
+                    <input type="text" id="bs-name" class="text-input" value="مدیر ارشد" maxlength="80">
+                </div>
+                <div class="field">
+                    <label for="bs-email">ایمیل</label>
+                    <input type="email" id="bs-email" class="text-input" dir="ltr" required>
+                </div>
+                <div class="field">
+                    <label for="bs-pass">رمز عبور (حداقل ۸ کاراکتر)</label>
+                    <input type="password" id="bs-pass" class="text-input" dir="ltr" required minlength="8" autocomplete="new-password">
+                </div>
+                <div class="field">
+                    <label for="bs-pass2">تکرار رمز عبور</label>
+                    <input type="password" id="bs-pass2" class="text-input" dir="ltr" required minlength="8" autocomplete="new-password">
+                </div>
+                <button type="submit" class="btn-cyan full" id="bs-btn">ساخت حساب مدیر</button>
+            </form>
+            <div class="auth-alt"><a href="/" class="link-cyan" style="text-decoration:none;">بازگشت به فروشگاه</a></div>
+        </div>
+    </div>
+
+    <!-- ============ پنل ============ -->
+    <div id="admin-app" class="admin-shell" style="display:none;">
+        <div class="admin-top">
+            <div class="admin-brand">
+                <div class="brand-icon" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#19D3F3" stroke-width="2.2" stroke-linecap="round">
+                        <rect x="2" y="3" width="20" height="7" rx="2"></rect>
+                        <rect x="2" y="14" width="20" height="7" rx="2"></rect>
+                    </svg>
+                </div>
+                <div>
+                    <span class="brand-name" dir="ltr">AT server — پنل مدیریت</span>
+                    <span class="brand-tagline" id="adm-who">—</span>
+                </div>
+            </div>
+            <div class="row wrap" style="gap:8px;">
+                <a href="/" class="btn-dark btn-sm" style="text-decoration:none;">مشاهده فروشگاه</a>
+                <button type="button" class="btn-danger btn-sm" onclick="adminLogout()">خروج</button>
+            </div>
+        </div>
+
+        <div class="admin-layout">
+            <nav class="admin-nav" id="adm-nav">
+                <button type="button" class="active" data-p="dashboard" onclick="admGo('dashboard')">داشبورد</button>
+                <button type="button" data-p="orders" onclick="admGo('orders')">سفارش‌ها</button>
+                <button type="button" data-p="receipts" onclick="admGo('receipts')">رسیدهای واریزی</button>
+                <button type="button" data-p="products" onclick="admGo('products')">محصولات</button>
+                <button type="button" data-p="categories" onclick="admGo('categories')">دسته‌بندی‌ها</button>
+                <button type="button" data-p="countries" onclick="admGo('countries')">کشورها</button>
+                <button type="button" data-p="subscriptions" onclick="admGo('subscriptions')">اشتراک‌ها</button>
+                <button type="button" data-p="users" onclick="admGo('users')">کاربران</button>
+                <button type="button" data-p="wallets" onclick="admGo('wallets')">کیف پول‌ها</button>
+                <button type="button" data-p="transactions" onclick="admGo('transactions')">تراکنش‌ها</button>
+                <button type="button" data-p="discounts" onclick="admGo('discounts')">کدهای تخفیف</button>
+                <button type="button" data-p="reports" onclick="admGo('reports')">گزارش و خروجی</button>
+                <button type="button" data-p="settings" onclick="admGo('settings')">تنظیمات</button>
+                <button type="button" data-p="activity" onclick="admGo('activity')">گزارش فعالیت</button>
+            </nav>
+
+            <main class="admin-panel" id="adm-panel">
+                <div class="skeleton" style="width:40%; margin-bottom:10px;"></div>
+                <div class="skeleton" style="width:70%; margin-bottom:10px;"></div>
+                <div class="skeleton" style="width:55%;"></div>
+            </main>
+        </div>
+    </div>
+
+    <!-- ============ مودال عمومی پنل ============ -->
+    <div id="adm-modal" class="modal-lite" style="display:none;" onclick="if(event.target===this) admCloseModal()">
+        <div class="box" id="adm-modal-box"></div>
+    </div>
+
+    <script src="/assets/admin.js"></script>
+</body>
+</html>
