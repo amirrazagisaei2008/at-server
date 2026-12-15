@@ -34,7 +34,7 @@ function mapCategory(r) {
   };
 }
 
-function mapProduct(r, countryIds = null) {
+function mapProduct(r) {
   return {
     id: r.id,
     slug: r.slug,
@@ -55,8 +55,7 @@ function mapProduct(r, countryIds = null) {
     is_featured: !!r.is_featured,
     has_live_stats: !!r.has_live_stats,
     sort_order: r.sort_order,
-    active: !!r.active,
-    ...(countryIds ? { country_ids: countryIds } : {})
+    active: !!r.active
   };
 }
 
@@ -99,13 +98,7 @@ export async function getProducts(ctx, { fresh = false, includeInactive = false 
   }
   const where = includeInactive ? '' : 'WHERE p.active = 1';
   const rows = await ctx.db.all(`${PRODUCT_SELECT} ${where} ORDER BY p.sort_order ASC, p.id ASC`);
-  const links = await ctx.db.all(`SELECT product_id, country_id FROM product_countries`);
-  const byProduct = new Map();
-  for (const l of links) {
-    if (!byProduct.has(l.product_id)) byProduct.set(l.product_id, []);
-    byProduct.get(l.product_id).push(l.country_id);
-  }
-  const list = rows.map((r) => mapProduct(r, byProduct.get(r.id) || []));
+  const list = rows.map(mapProduct);
   await ctx.cache.setJson(key, list, 120);
   return list;
 }
@@ -126,14 +119,12 @@ export async function getHomepage(ctx, { fresh = false } = {}) {
     const c = await ctx.cache.getJson(KEYS.homepage, null);
     if (c) return c;
   }
-  const [categories, countries, products] = await Promise.all([
+  const [categories, products] = await Promise.all([
     getCategories(ctx, { fresh }),
-    getCountries(ctx, { fresh }),
     getProducts(ctx, { fresh })
   ]);
   const payload = {
     categories,
-    countries,
     products: products.map((p) => ({ ...p, image: p.image && p.image.length < 4000 ? p.image : '' })),
     featured: products.filter((p) => p.is_featured),
     // No fake uptime/ping/delivery numbers. Live metrics only exist when a real

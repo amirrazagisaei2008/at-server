@@ -1,7 +1,7 @@
 // Server-side pricing. The browser never decides a price.
 
 import { badRequest, notFound } from '../lib/errors.js';
-import { getProductById, getCountries } from '../lib/catalog.js';
+import { getProductById } from '../lib/catalog.js';
 
 export function formatToman(n) {
   return `${Number(n || 0).toLocaleString('en-US')} تومان`;
@@ -46,18 +46,12 @@ export function pricePlan({ product, volume, durationDays, quantity = 1 }) {
   return { unitPrice, lineTotal: unitPrice * q };
 }
 
-/** Validate a plan request body and return product + country + price. */
-export async function quotePlan(ctx, { product_id, country_id, volume, duration_days, quantity = 1 }) {
+/** Validate a plan request body and return product + price. (Country selection was removed from the shop.) */
+export async function quotePlan(ctx, { product_id, volume, duration_days, quantity = 1 }) {
   const product = await getProductById(ctx, product_id);
   if (!product || !product.active) throw notFound('محصول یافت نشد.');
-  const countries = await getCountries(ctx);
-  const country = countries.find((c) => c.id === Number(country_id));
-  if (!country) throw badRequest('کشور سرور انتخاب‌نشده یا غیرفعال است.', 'validation', { field: 'country_id' });
-  if (Array.isArray(product.country_ids) && product.country_ids.length > 0 && !product.country_ids.includes(country.id)) {
-    throw badRequest('برای این محصول این کشور قابل انتخاب نیست.', 'validation', { field: 'country_id' });
-  }
   const price = pricePlan({ product, volume, durationDays: duration_days, quantity });
-  return { product, country, ...price };
+  return { product, ...price };
 }
 
 /**

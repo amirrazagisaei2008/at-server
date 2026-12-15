@@ -21,11 +21,9 @@ export async function getCart(ctx) {
   const cartId = await ensureCart(ctx, userId);
   const rows = await ctx.db.all(
     `SELECT ci.*, p.slug AS product_slug, p.name_fa AS product_name, p.rate_per_gb,
-            p.min_volume, p.max_volume, p.min_days, p.max_days, p.stock_status, p.active,
-            c.slug AS country_slug, c.name_fa AS country_name, c.flag AS country_flag
+            p.min_volume, p.max_volume, p.min_days, p.max_days, p.stock_status, p.active
        FROM cart_items ci
        JOIN products p ON p.id = ci.product_id
-       JOIN countries c ON c.id = ci.country_id
       WHERE ci.cart_id = ?
       ORDER BY ci.id ASC`,
     [cartId]
@@ -61,8 +59,7 @@ export async function getCart(ctx) {
       items.push({
         id: r.id,
         error: e.message,
-        product_name: r.product_name,
-        country_name: r.country_name
+        product_name: r.product_name
       });
       continue;
     }
@@ -73,10 +70,6 @@ export async function getCart(ctx) {
       product_id: r.product_id,
       product_slug: r.product_slug,
       product_name: r.product_name,
-      country_id: r.country_id,
-      country_slug: r.country_slug,
-      country_name: r.country_name,
-      country_flag: r.country_flag,
       volume_gb: r.volume_gb,
       duration_days: r.duration_days,
       quantity: r.quantity,
@@ -95,11 +88,12 @@ export async function addToCart(ctx, body) {
   const product = await getProductById(ctx, body.product_id);
   if (!product || !product.active) throw notFound('محصول یافت نشد.');
 
+  // Country selection was removed from the shop. cart_items.country_id is NOT NULL
+  // in the schema, so an internal placeholder is stored — it is never shown anywhere.
   const countries = await getCountries(ctx);
-  const country = countries.find((c) => c.id === Number(body.country_id));
-  if (!country) throw badRequest('کشور سرور را انتخاب کنید.', 'validation', { field: 'country_id' });
-  if (Array.isArray(product.country_ids) && product.country_ids.length && !product.country_ids.includes(country.id)) {
-    throw badRequest('این کشور برای این محصول انتخاب‌پذیر نیست.', 'validation', { field: 'country_id' });
+  const placeholderCountryId = countries[0]?.id;
+  if (!placeholderCountryId) {
+    throw badRequest('داده‌های اولیه دیتابیس کامل نیستند.', 'seed_incomplete');
   }
 
   const quantity = Math.min(50, Math.max(1, Number(body.quantity) || 1));
@@ -113,8 +107,8 @@ export async function addToCart(ctx, body) {
   // merge identical lines
   const existing = await ctx.db.get(
     `SELECT id, quantity FROM cart_items
-      WHERE cart_id = ? AND product_id = ? AND country_id = ? AND volume_gb = ? AND duration_days = ?`,
-    [cartId, product.id, country.id, Number(body.volume), Number(body.duration_days)]
+      WHERE cart_id = ? AND product_id = ? AND volume_gb = ? AND duration_days = ?`,
+    [cartId, product.id, Number(body.volume), Number(body.duration_days)]
   );
   if (existing) {
     const newQty = Math.min(50, existing.quantity + quantity);
@@ -123,7 +117,7 @@ export async function addToCart(ctx, body) {
     await ctx.db.run(
       `INSERT INTO cart_items (cart_id, product_id, country_id, volume_gb, duration_days, quantity, unit_price)
        VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      [cartId, product.id, country.id, Number(body.volume), Number(body.duration_days), quantity, unitPrice]
+      [cartId, product.id, placeholderCountryId, Number(body.volume), Number(body.duration_days), quantity, unitPrice]
     );
   }
   await ctx.db.run(`UPDATE carts SET updated_at = ? WHERE id = ?`, [nowIso(), cartId]);

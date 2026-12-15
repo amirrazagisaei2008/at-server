@@ -81,7 +81,6 @@ export function registerAdminRoutes(router) {
     if (body.active !== undefined) out.active = body.active ? 1 : 0;
     if (body.delivery_type !== undefined) out.delivery_type = V.enumOf(body.delivery_type, ['manual', 'api'], { field: 'نحوه تحویل' });
     if (body.has_live_stats !== undefined) out.has_live_stats = body.has_live_stats ? 1 : 0;
-    if (body.country_ids !== undefined) out.country_ids = V.optionalArray(body.country_ids, { field: 'کشورها', max: 200, of: (x) => V.int(x, { field: 'country_id', min: 1 }) });
     if (body.image !== undefined) {
       out.image = body.image === '' ? '' : await validateImageDataUrl(body.image);
     }
@@ -124,7 +123,6 @@ export function registerAdminRoutes(router) {
       ]
     );
     const id = res?.meta?.last_row_id ?? res?.last_row_id;
-    await syncProductCountries(ctx, id, data.country_ids);
     await invalidateCatalog(ctx);
     await audit(ctx, 'product.create', 'product', id, data.slug);
     void user;
@@ -138,7 +136,7 @@ export function registerAdminRoutes(router) {
     if (!existing) throw notFound('محصول یافت نشد.');
     const { data } = await readProductBody(ctx, true);
 
-    const cols = Object.keys(data).filter((k) => k !== 'country_ids');
+    const cols = Object.keys(data);
     if (cols.length) {
       const sets = cols.map((k) => `${k} = ?`);
       await ctx.db.run(
@@ -146,7 +144,6 @@ export function registerAdminRoutes(router) {
         [...cols.map((k) => data[k]), nowIso(), id]
       );
     }
-    if (data.country_ids !== undefined) await syncProductCountries(ctx, id, data.country_ids);
     await invalidateCatalog(ctx);
     await audit(ctx, 'product.update', 'product', id, cols.join(','));
     const product = (await getProducts(ctx, { fresh: true, includeInactive: true })).find((p) => p.id === id);
@@ -171,18 +168,6 @@ export function registerAdminRoutes(router) {
     await audit(ctx, 'product.delete', 'product', id, existing.slug);
     return ok({ deleted: true });
   });
-
-  async function syncProductCountries(ctx, productId, countryIds) {
-    if (countryIds === undefined) return;
-    await ctx.db.run(`DELETE FROM product_countries WHERE product_id = ?`, [productId]);
-    const valid = await ctx.db.all(`SELECT id FROM countries`);
-    const ids = new Set(valid.map((c) => c.id));
-    for (const cid of countryIds) {
-      if (ids.has(Number(cid))) {
-        await ctx.db.run(`INSERT OR IGNORE INTO product_countries (product_id, country_id) VALUES (?, ?)`, [productId, Number(cid)]);
-      }
-    }
-  }
 
   /* ================= 6. Categories ================= */
   router.get('/api/admin/categories', async (ctx) => {
@@ -249,79 +234,6 @@ export function registerAdminRoutes(router) {
     await ctx.db.run(`DELETE FROM categories WHERE id = ?`, [id]);
     await invalidateCatalog(ctx);
     await audit(ctx, 'category.delete', 'category', id, existing.slug);
-    return ok({ deleted: true });
-  });
-
-  /* ================= 7. Countries ================= */
-  router.get('/api/admin/countries', async (ctx) => {
-    await guard(ctx);
-    const items = await ctx.db.all(`SELECT * FROM countries ORDER BY sort_order ASC, id ASC`);
-    return ok({ countries: items });
-  });
-
-  router.post('/api/admin/countries', async (ctx) => {
-    await guard(ctx);
-    const body = await readBody(ctx.req);
-    const data = {
-      slug: V.slug(body.slug, { field: 'اسلاگ' }),
-      name_fa: V.str(body.name_fa, { field: 'نام فارسی', min: 1, max: 80 }),
-      name_en: V.str(body.name_en || '', { field: 'نام انگلیسی', max: 80, required: false }),
-      note: V.safeText(body.note || '', { field: 'توضیح', max: 200, required: false }),
-      flag: V.str(body.flag || '', { field: 'پرچم', max: 8, required: false }),
-      sort_order: V.int(body.sort_order ?? 0, { field: 'ترتیب', min: -10000, max: 10000 }),
-      active: body.active === false ? 0 : 1
-    };
-    const res = await ctx.db.run(
-      `INSERT INTO countries (slug, name_fa, name_en, note, flag, sort_order, active, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [data.slug, data.name_fa, data.name_en, data.note, data.flag, data.sort_order, data.active, nowIso(), nowIso()]
-    );
-    await invalidateCatalog(ctx);
-    await audit(ctx, 'country.create', 'country', data.slug, data.name_fa);
-    return created({ id: res?.meta?.last_row_id ?? res?.last_row_id, country: data });
-  });
-
-  router.patch('/api/admin/countries/:id', async (ctx) => {
-    await guard(ctx);
-    const id = Number(ctx.params.id);
-    const existing = await ctx.db.get(`SELECT * FROM countries WHERE id = ?`, [id]);
-    if (!existing) throw notFound('کشور یافت نشد.');
-    const body = await readBody(ctx.req);
-    const patch = {};
-    if (body.slug !== undefined) patch.slug = V.slug(body.slug, { field: 'اسلاگ' });
-    if (body.name_fa !== undefined) patch.name_fa = V.str(body.name_fa, { field: 'نام فارسی', min: 1, max: 80 });
-    if (body.name_en !== undefined) patch.name_en = V.str(body.name_en, { field: 'نام انگلیسی', max: 80, required: false });
-    if (body.note !== undefined) patch.note = V.safeText(body.note, { field: 'توضیح', max: 200, required: false });
-    if (body.flag !== undefined) patch.flag = V.str(body.flag, { field: 'پرچم', max: 8, required: false });
-    if (body.sort_order !== undefined) patch.sort_order = V.int(body.sort_order, { field: 'ترتیب', min: -10000, max: 10000 });
-    if (body.active !== undefined) patch.active = body.active ? 1 : 0;
-    const keys = Object.keys(patch);
-    if (keys.length) {
-      await ctx.db.run(
-        `UPDATE countries SET ${keys.map((k) => `${k} = ?`).join(', ')}, updated_at = ? WHERE id = ?`,
-        [...keys.map((k) => patch[k]), nowIso(), id]
-      );
-    }
-    await invalidateCatalog(ctx);
-    await audit(ctx, 'country.update', 'country', id, keys.join(','));
-    return ok({ country: await ctx.db.get(`SELECT * FROM countries WHERE id = ?`, [id]) });
-  });
-
-  router.delete('/api/admin/countries/:id', async (ctx) => {
-    await guard(ctx);
-    const id = Number(ctx.params.id);
-    const existing = await ctx.db.get(`SELECT * FROM countries WHERE id = ?`, [id]);
-    if (!existing) throw notFound('کشور یافت نشد.');
-    const used = await ctx.db.get(`SELECT COUNT(*) AS c FROM order_items WHERE country_id = ?`, [id]);
-    if (used?.c > 0) {
-      await ctx.db.run(`UPDATE countries SET active = 0, updated_at = ? WHERE id = ?`, [nowIso(), id]);
-      await invalidateCatalog(ctx);
-      await audit(ctx, 'country.deactivate', 'country', id, existing.slug);
-      return ok({ deactivated: true, reason: 'این کشور در سفارش‌ها ثبت شده و غیرفعال شد.' });
-    }
-    await ctx.db.run(`DELETE FROM countries WHERE id = ?`, [id]);
-    await invalidateCatalog(ctx);
-    await audit(ctx, 'country.delete', 'country', id, existing.slug);
     return ok({ deleted: true });
   });
 
@@ -743,7 +655,7 @@ export function registerAdminRoutes(router) {
       );
     } else if (entity === 'subscriptions') {
       rows = await ctx.db.all(
-        `SELECT s.id, u.email, s.product_name, s.country_name, s.volume_gb, s.duration_days, s.status, s.start_at, s.end_at, s.created_at
+        `SELECT s.id, u.email, s.product_name, s.volume_gb, s.duration_days, s.status, s.start_at, s.end_at, s.created_at
            FROM subscriptions s JOIN users u ON u.id = s.user_id ORDER BY s.id DESC LIMIT 10000`
       );
     } else if (entity === 'products') {

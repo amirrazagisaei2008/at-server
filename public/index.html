@@ -5,13 +5,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AT server | فروشگاه سرور و VPN گیمینگ</title>
-    <meta name="description" content="AT server — خرید سرویس Dns ultra، WireGuard، HOST و 2000 با انتخاب کشور سرور، حجم ۵ تا ۱۰۰۰ گیگ و مدت اعتبار ۱ تا ۹۰ روز. پرداخت کارت به کارت و کیف پول.">
+    <meta name="description" content="AT server — خرید سرویس Dns ultra، WireGuard، HOST و 2000 با انتخاب حجم ۵ تا ۱۰۰۰ گیگ و مدت اعتبار ۱ تا ۹۰ روز. پرداخت کارت به کارت و کیف پول.">
     <meta name="theme-color" content="#0E1117">
     <link rel="canonical" href="/">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="AT server">
     <meta property="og:title" content="AT server | فروشگاه سرور و VPN گیمینگ">
-    <meta property="og:description" content="خرید سرویس Dns ultra، WireGuard، HOST و 2000 با انتخاب کشور، حجم و مدت اعتبار دلخواه.">
+    <meta property="og:description" content="خرید سرویس Dns ultra، WireGuard، HOST و 2000 با انتخاب حجم و مدت اعتبار دلخواه.">
     <meta property="og:locale" content="fa_IR">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2319D3F3' stroke-width='2.2'%3E%3Crect x='2' y='3' width='20' height='7' rx='2'/%3E%3Crect x='2' y='14' width='20' height='7' rx='2'/%3E%3Ccircle cx='6' cy='6.5' r='1' fill='%2322C55E'/%3E%3Ccircle cx='6' cy='17.5' r='1' fill='%2322C55E'/%3E%3C/svg%3E">
@@ -92,8 +92,8 @@
                     <p class="hero-sub">
                         سرویس‌های Host، WireGuard، 2000 و Dns ultra با انتخاب حجم و زمان دلخواه در ۱۴ کشور گیمینگ جهان.
                     </p>
-                    <button type="button" class="btn-cyan" onclick="openCountryModal()">
-                        <span>انتخاب از ۱۴ کشور</span>
+                    <button type="button" class="btn-cyan" onclick="document.getElementById('featured-products-list').scrollIntoView({behavior:'smooth', block:'start'})">
+                        <span>مشاهده سرویس‌ها</span>
                         <span>←</span>
                     </button>
                 </div>
@@ -139,7 +139,7 @@
             </div>
 
             <div class="network-cards-row">
-                <div class="net-card" onclick="openCountryModal()">
+                <div class="net-card">
                     <div class="net-card-top">
                         <span class="net-card-title">آلمان • فرانکفورت</span>
                         <span id="net-ping-eu" class="net-card-ping">موجود</span>
@@ -147,7 +147,7 @@
                     <div class="net-card-sub">Dns ultra و WireGuard</div>
                 </div>
 
-                <div class="net-card" onclick="openCountryModal()">
+                <div class="net-card">
                     <div class="net-card-top">
                         <span class="net-card-title">ترکیه • امارات • اروپا</span>
                         <span id="net-ping-me" class="net-card-ping">موجود</span>
@@ -159,7 +159,6 @@
             <!-- محصولات ویژه AT server -->
             <div class="sec-head">
                 <h2 class="sec-title">محصولات ویژه AT server</h2>
-                <button type="button" class="sec-link" onclick="openCountryModal()">همه ۱۴ کشور</button>
             </div>
 
             <div id="featured-products-list" class="products-stack"></div>
@@ -206,24 +205,6 @@
                         </div>
                     </div>
                 </div>
-            </div>
-
-            <!-- انتخاب لوکیشن از ۱۴ کشور -->
-            <div class="config-card">
-                <div class="slider-header">
-                    <span>انتخاب لوکیشن سرور (۱۴ کشور)</span>
-                    <span id="cfg-country-ping-badge" class="ping-tag" style="display:none"></span>
-                </div>
-                <button type="button" class="country-trigger" onclick="openCountryModal()">
-                    <div style="display:flex; align-items:center; gap:10px;">
-                        <span id="cfg-country-flag" style="font-size:20px;">🇩🇪</span>
-                        <div>
-                            <div id="cfg-country-name" style="font-size:13.5px; font-weight:800;">آلمان (فرانکفورت - Gaming Pro)</div>
-                            <div style="font-size:11px; color:var(--text-secondary);">برای تغییر کشور کلیک کنید</div>
-                        </div>
-                    </div>
-                    <span style="color:var(--cyan); font-size:12px; font-weight:800;">تغییر کشور ←</span>
-                </button>
             </div>
 
             <!-- انتخاب حجم (۵ تا ۱۰۰۰ گیگابایت) و زمان (۱ تا ۹۰ روز) -->
@@ -636,23 +617,6 @@
                 </div>
             </div>
         </section>
-
-    <!-- ==================== مودال انتخاب لوکیشن سرور (۱۴ کشور - مطابق فریم 00:17 ویدیو) ==================== -->
-    <div id="country-modal" class="overlay-backdrop" onclick="if(event.target===this) closeOverlay('country-modal')">
-        <div class="modal-card">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-                <div>
-                    <h3 style="font-size:16px; font-weight:900;">انتخاب لوکیشن سرور (۱۴ کشور)</h3>
-                    <span style="font-size:11.5px; color:var(--text-secondary);">لوکیشن‌های قابل انتخاب برای سرور شما</span>
-                </div>
-                <button type="button" class="icon-btn" onclick="closeOverlay('country-modal')" aria-label="بستن">✕</button>
-            </div>
-
-            <input type="text" id="country-search-input" class="text-input" style="margin-bottom:12px;" placeholder="جستجوی کشور یا شهر (مثلاً: آلمان، ترکیه، امارات)..." oninput="renderCountryModalList()">
-
-            <div id="country-modal-list"></div>
-        </div>
-    </div>
 
     <!-- ==================== کشوی سبد خرید ==================== -->
     <div id="cart-modal" class="overlay-backdrop" onclick="if(event.target===this) closeOverlay('cart-modal')">

@@ -4,7 +4,7 @@
 import {
   state, $, esc, faNum, enNum, fmtToman, faDate, daysLeft, toast, copyText,
   closeOverlay, openOverlay, api, ApiError, loadSession, updateHeader, switchView,
-  loadCatalog, loadCart, boot, setModules, requireLogin, getCurrentView
+  loadCatalog, loadCart, boot, setModules, requireLogin
 } from './core.js';
 
 /* ============================================================
@@ -132,68 +132,12 @@ window.filterCategory = (cat) => {
   renderStore();
 };
 
-/* ---------- country modal ---------- */
-
-window.openCountryModal = () => {
-  renderCountryModalList();
-  openOverlay('country-modal');
-  setTimeout(() => $('country-search-input')?.focus(), 60);
-};
-
-window.renderCountryModalList = () => {
-  const box = $('country-modal-list');
-  if (!box) return;
-  const q = ($('country-search-input')?.value || '').trim().toLowerCase();
-  const list = state.catalog.countries.filter(
-    (c) => !q || c.name_fa.includes(q) || (c.name_en || '').toLowerCase().includes(q) || (c.note || '').includes(q)
-  );
-  if (list.length === 0) {
-    box.innerHTML = `<div class="empty-state">کشوری با این عبارت پیدا نشد.</div>`;
-    return;
-  }
-  box.innerHTML = list
-    .map(
-      (c) => `
-      <button type="button" class="country-option-row${state.plan.countryId === c.id ? ' active' : ''}" onclick="chooseCountry(${c.id})">
-        <span class="row" style="gap:9px;">
-          <span style="font-size:20px;">${esc(c.flag || '🏳️')}</span>
-          <span style="text-align:right;">
-            <span style="display:block; font-size:13.5px; font-weight:800;">${esc(c.name_fa)}</span>
-            <span style="display:block; font-size:11px; color:var(--text-secondary);">${esc(c.note || '')}</span>
-          </span>
-        </span>
-        <span class="tag-btn cyan">انتخاب</span>
-      </button>`
-    )
-    .join('');
-};
-
-window.chooseCountry = (id) => {
-  state.plan.countryId = id;
-  closeOverlay('country-modal');
-  if (getCurrentView() !== 'buy') switchView('buy');
-  else renderBuyView();
-  scheduleQuote();
-};
-
 /* ============================================================
    Buy / configuration view
    ============================================================ */
 
 function currentProduct() {
   return state.catalog.products.find((p) => p.id === state.plan.productId) || state.catalog.products[0] || null;
-}
-
-function currentCountry() {
-  return state.catalog.countries.find((c) => c.id === state.plan.countryId) || state.catalog.countries[0] || null;
-}
-
-function productCountries(p) {
-  if (!p) return state.catalog.countries;
-  if (Array.isArray(p.country_ids) && p.country_ids.length) {
-    return state.catalog.countries.filter((c) => p.country_ids.includes(c.id));
-  }
-  return state.catalog.countries;
 }
 
 export function openProduct(slug) {
@@ -205,8 +149,6 @@ export function openProduct(slug) {
   state.plan.productId = p.id;
   state.plan.volume = Math.min(Math.max(state.plan.volume, p.min_volume), p.max_volume);
   state.plan.days = Math.min(Math.max(state.plan.days, p.min_days), p.max_days);
-  const cs = productCountries(p);
-  if (!cs.find((c) => c.id === state.plan.countryId)) state.plan.countryId = cs[0]?.id || null;
   switchView('buy');
 }
 
@@ -248,15 +190,6 @@ export function renderBuyView() {
     p.stock_status === 'available' ? 'موجود' : p.stock_status === 'out_of_stock' ? 'ناموجود' : 'غیرفعال';
   $('cfg-srv-stock').style.color = p.stock_status === 'available' ? 'var(--green)' : 'var(--red)';
   $('cfg-srv-delivery').textContent = p.delivery_type === 'api' ? 'خودکار (API)' : 'پس از تأیید پرداخت';
-
-  // country
-  const cs = productCountries(p);
-  if (!cs.find((c) => c.id === state.plan.countryId)) state.plan.countryId = cs[0]?.id || null;
-  const country = currentCountry();
-  if (country) {
-    $('cfg-country-flag').textContent = country.flag || '🏳️';
-    $('cfg-country-name').textContent = country.note ? `${country.name_fa} (${country.note})` : country.name_fa;
-  }
 
   // volume / days bounds
   state.plan.volume = Math.min(Math.max(state.plan.volume, p.min_volume), p.max_volume);
@@ -363,14 +296,12 @@ function scheduleQuote() {
 
 async function refreshQuote() {
   const p = currentProduct();
-  const c = currentCountry();
-  if (!p || !c) return;
+  if (!p) return;
   try {
     const q = await api('/api/store/quote', {
       method: 'POST',
       body: {
         product_id: p.id,
-        country_id: c.id,
         volume: state.plan.volume,
         duration_days: state.plan.days,
         quantity: 1
@@ -380,7 +311,7 @@ async function refreshQuote() {
     const f = $('calc-formula-text');
     if (f) f.textContent = `${faNum(q.volume)} گیگ × ${fmtToman(q.rate_per_gb)}`;
     const m = $('calc-meta-text');
-    if (m) m.textContent = `${faNum(q.duration_days)} روزه • ${q.country.name}`;
+    if (m) m.textContent = `${faNum(q.duration_days)} روزه`;
     applyDiscountToQuote();
   } catch (e) {
     state.plan.lastQuote = null;
@@ -462,11 +393,9 @@ window.oneClickTopupShortfall = () => {
 
 function planPayload() {
   const p = currentProduct();
-  const c = currentCountry();
-  if (!p || !c) return null;
+  if (!p) return null;
   return {
     product_id: p.id,
-    country_id: c.id,
     volume: state.plan.volume,
     duration_days: state.plan.days,
     quantity: 1
@@ -492,14 +421,12 @@ window.quickAddServiceToCart = async (slug) => {
   if (!requireLogin()) return;
   const p = state.catalog.products.find((x) => x.slug === slug);
   if (!p) return;
-  const cs = productCountries(p);
-  const countryId = cs.find((c) => c.id === state.plan.countryId)?.id || cs[0]?.id;
   const volume = Math.min(Math.max(state.plan.volume, p.min_volume), p.max_volume);
   const days = Math.min(Math.max(state.plan.days, p.min_days), p.max_days);
   try {
     const data = await api('/api/cart/items', {
       method: 'POST',
-      body: { product_id: p.id, country_id: countryId, volume, duration_days: days, quantity: 1 }
+      body: { product_id: p.id, volume, duration_days: days, quantity: 1 }
     });
     state.cart = data.cart;
     updateHeader();
@@ -594,7 +521,7 @@ async function renderCartModal() {
             <div>
               <div style="font-size:13.5px; font-weight:900;">${esc(i.product_name)}</div>
               <div style="font-size:11.5px; color:var(--text-secondary); margin-top:3px;">
-                ${esc(i.country_flag || '')} ${esc(i.country_name)} • ${faNum(i.volume_gb)} گیگ • ${faNum(i.duration_days)} روز
+                ${faNum(i.volume_gb)} گیگ • ${faNum(i.duration_days)} روز
               </div>
             </div>
             <div style="text-align:left;">
@@ -665,7 +592,6 @@ window.checkoutCart = async (method) => {
         .filter((i) => !i.error)
         .map((i) => ({
           product_id: i.product_id,
-          country_id: i.country_id,
           volume: i.volume_gb,
           duration_days: i.duration_days,
           quantity: i.quantity
@@ -863,7 +789,7 @@ function subCard(s) {
       <div class="row-between">
         <div>
           <div style="font-size:15px; font-weight:900; direction:ltr; text-align:right;">${esc(s.product_name)}</div>
-          <div style="font-size:11.5px; color:var(--text-secondary); margin-top:3px;">${esc(s.country_name || '')} • ${faNum(s.volume_gb)} گیگ • ${faNum(s.duration_days)} روز</div>
+          <div style="font-size:11.5px; color:var(--text-secondary); margin-top:3px;">${faNum(s.volume_gb)} گیگ • ${faNum(s.duration_days)} روز</div>
         </div>
         ${statusPill}
       </div>
@@ -1077,7 +1003,7 @@ export async function openOrderDetail(id) {
               (i) => `
             <div class="list-row">
               <div>
-                <div style="font-size:12.5px; font-weight:800;">${esc(i.product_name)}${i.country_name ? ' • ' + esc(i.country_name) : ''}</div>
+                <div style="font-size:12.5px; font-weight:800;">${esc(i.product_name)}</div>
                 <div style="font-size:11px; color:var(--text-secondary);">${faNum(i.volume_gb)} گیگ × ${faNum(i.duration_days)} روز</div>
               </div>
               <div style="font-size:13px; font-weight:900;">${fmtToman(i.line_total)}</div>
@@ -1232,7 +1158,7 @@ function invoiceHtml(inv) {
               (i, idx) => `
             <tr>
               <td>${idx + 1}</td>
-              <td>${esc(i.product_name)}${i.country_name ? '<br><small>' + esc(i.country_name) + '</small>' : ''}</td>
+              <td>${esc(i.product_name)}</td>
               <td>${faNum(i.volume_gb)} گیگ</td>
               <td>${faNum(i.duration_days)} روز</td>
               <td>${faNum(i.quantity)}</td>
