@@ -1,0 +1,43 @@
+name = "at-server"
+main = "src/index.js"
+compatibility_date = "2025-07-18"
+compatibility_flags = ["nodejs_compat"]
+
+# Assets: static frontend served by the Worker (same origin, no extra service).
+[assets]
+directory = "./public"
+binding = "ASSETS"
+not_found_handling = "404-page"
+# Worker maps "/" -> /index.html and "/admin" -> /admin.html itself; disabling
+# the canonical /index.html <-> / redirect avoids a redirect loop.
+html_handling = "none"
+run_worker_first = true
+
+# Cloudflare D1 — existing database (do not create a new one)
+[[d1_databases]]
+binding = "DB"
+database_name = "at-server1"
+database_id = "41f83d30-6a60-4a33-a2f4-a91425ef16f0"
+migrations_dir = "database/migrations"
+
+# Cloudflare KV — existing namespace (public cache + rate limiting)
+[[kv_namespaces]]
+binding = "AT_KV"
+id = "42b3915256344ec082acbe5f99eca4b1"
+
+# Non-secret configuration (safe to keep in git)
+[vars]
+SHOPSITE_URL = "https://at-server.2d5ca0b9.workers.dev"
+PUBLIC_CACHE_SECONDS = "60"
+RATE_LIMIT_WINDOW_SECONDS = "900"
+RATE_LIMIT_MAX = "600"
+LOGIN_RATE_LIMIT_MAX = "10"
+MIN_TOPUP_TOMAN = "10000"
+
+# Secrets — set with `wrangler secret put <NAME>` (never commit values here):
+#   SESSION_SECRET      long random string (required in production)
+#   ADMIN_EMAIL         bootstrap admin email (optional)
+#   ADMIN_PASSWORD      bootstrap admin password (optional, used only on first run)
+
+[observability]
+enabled = true

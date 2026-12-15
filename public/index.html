@@ -1,0 +1,706 @@
+<!-- Built from Atserver.html — original design preserved, demo data removed, real shop logic in /assets/app.js -->
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AT server | فروشگاه سرور و VPN گیمینگ</title>
+    <meta name="description" content="AT server — خرید سرویس Dns ultra، WireGuard، HOST و 2000 با انتخاب کشور سرور، حجم ۵ تا ۱۰۰۰ گیگ و مدت اعتبار ۱ تا ۹۰ روز. پرداخت کارت به کارت و کیف پول.">
+    <meta name="theme-color" content="#0E1117">
+    <link rel="canonical" href="/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="AT server">
+    <meta property="og:title" content="AT server | فروشگاه سرور و VPN گیمینگ">
+    <meta property="og:description" content="خرید سرویس Dns ultra، WireGuard، HOST و 2000 با انتخاب کشور، حجم و مدت اعتبار دلخواه.">
+    <meta property="og:locale" content="fa_IR">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2319D3F3' stroke-width='2.2'%3E%3Crect x='2' y='3' width='20' height='7' rx='2'/%3E%3Crect x='2' y='14' width='20' height='7' rx='2'/%3E%3Ccircle cx='6' cy='6.5' r='1' fill='%2322C55E'/%3E%3Ccircle cx='6' cy='17.5' r='1' fill='%2322C55E'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="/assets/styles.css">
+    <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"Store","name":"AT server","description":"فروش سرویس‌های Dns ultra، WireGuard، HOST و 2000","currenciesAccepted":"IRR","paymentAccepted":"کارت به کارت، کیف پول","inLanguage":"fa"}
+    </script>
+</head>
+<body>
+<body>
+
+    <div id="toast-box" class="toast-box"></div>
+
+    <!-- ==================== هدر چسبان بالا ==================== -->
+    <header class="top-header">
+        <div class="header-container">
+            <!-- سمت راست: برند + دکمه‌های دسترسی سریع -->
+            <div class="header-right">
+                <div class="brand-wrap" onclick="switchView('store')">
+                    <div class="brand-icon" aria-hidden="true">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#19D3F3" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="2" y="3" width="20" height="7" rx="2"></rect>
+                            <rect x="2" y="14" width="20" height="7" rx="2"></rect>
+                            <circle cx="6" cy="6.5" r="1" fill="#22C55E" stroke="none"></circle>
+                            <circle cx="6" cy="17.5" r="1" fill="#22C55E" stroke="none"></circle>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="brand-name" dir="ltr">AT server</span>
+                        <span class="brand-tagline">فروشگاه سرور و VPN</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- سمت چپ: پینگ زنده 18ms + کیف پول + سبد خرید -->
+            <div class="header-left">
+                <button type="button" class="nav-tab-btn" id="hdr-auth-btn" onclick="switchView('auth')" title="ورود یا ثبت‌نام">ورود / ثبت‌نام</button>
+
+                <button type="button" class="wallet-chip-btn" id="hdr-wallet-btn" onclick="switchView('wallet')" title="کیف پول و رسیدها">
+                    <span id="header-wallet-val">۰ ت</span>
+                </button>
+
+                <button type="button" class="icon-btn" onclick="openCartModal()" title="سبد خرید">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <path d="M16 10a4 4 0 0 1-8 0"></path>
+                    </svg>
+                    <span id="cart-count-badge" class="cart-badge" style="display:none">0</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- نوار تب‌های اصلی مینی‌اپ -->
+        <nav class="sub-nav-bar" aria-label="ناوبری بخش‌ها">
+            <button type="button" class="nav-tab-btn active" data-tab="store" onclick="switchView('store')">فروشگاه</button>
+            <button type="button" class="nav-tab-btn" data-tab="buy" onclick="switchView('buy')">جزئیات پلن و خرید</button>
+            <button type="button" class="nav-tab-btn" data-tab="subs" onclick="switchView('subs')">اشتراک‌های من</button>
+            <button type="button" class="nav-tab-btn" data-tab="wallet" onclick="switchView('wallet')">کیف پول</button>
+            <button type="button" class="nav-tab-btn" data-tab="orders" onclick="switchView('orders')">سفارش‌های من</button>
+            <button type="button" class="nav-tab-btn" data-tab="account" onclick="switchView('account')">حساب کاربری</button>
+        </nav>
+    </header>
+
+    <!-- ==================== محتوای اصلی ==================== -->
+    <main class="main-wrap">
+
+        <!-- =================================================== -->
+        <!-- ۱. نمای فروشگاه (Store View - مطابق فریم‌های ویدیو)  -->
+        <!-- =================================================== -->
+        <section id="view-store" class="view-panel active">
+
+            <!-- بنر هیرو -->
+            <div class="hero-banner">
+                <div class="hero-content">
+                    <span class="green-pill">پوشش ۱۴ کشور برتر • ثبت سفارش واقعی</span>
+                    <h1 class="hero-heading">سرور و VPN گیمینگ در ۱۴ کشور</h1>
+                    <p class="hero-sub">
+                        سرویس‌های Host، WireGuard، 2000 و Dns ultra با انتخاب حجم و زمان دلخواه در ۱۴ کشور گیمینگ جهان.
+                    </p>
+                    <button type="button" class="btn-cyan" onclick="openCountryModal()">
+                        <span>انتخاب از ۱۴ کشور</span>
+                        <span>←</span>
+                    </button>
+                </div>
+
+                <!-- گرافیک رک سرور -->
+                <div class="hero-rack-art" aria-hidden="true">
+                    <svg width="115" height="136" viewBox="0 0 115 136" fill="none">
+                        <rect x="6" y="4" width="103" height="128" rx="14" fill="#0E1117" stroke="#26303F" stroke-width="1.8"/>
+                        <rect x="16" y="16" width="83" height="22" rx="6" fill="#161B22" stroke="#19D3F3" stroke-opacity="0.45"/>
+                        <circle cx="27" cy="27" r="3" fill="#22C55E"/>
+                        <circle cx="37" cy="27" r="3" fill="#19D3F3"/>
+                        <rect x="68" y="25" width="22" height="4" rx="2" fill="#26303F"/>
+
+                        <rect x="16" y="45" width="83" height="22" rx="6" fill="#161B22" stroke="#26303F"/>
+                        <circle cx="27" cy="56" r="3" fill="#22C55E"/>
+                        <circle cx="37" cy="56" r="3" fill="#22C55E"/>
+                        <rect x="68" y="54" width="22" height="4" rx="2" fill="#26303F"/>
+
+                        <rect x="16" y="74" width="83" height="22" rx="6" fill="#161B22" stroke="#26303F"/>
+                        <circle cx="27" cy="85" r="3" fill="#19D3F3"/>
+                        <circle cx="37" cy="85" r="3" fill="#22C55E"/>
+                        <rect x="68" y="83" width="22" height="4" rx="2" fill="#26303F"/>
+
+                        <rect x="16" y="103" width="83" height="18" rx="5" fill="#11161E"/>
+                        <text x="57" y="115" text-anchor="middle" fill="#64748B" font-size="8" font-weight="bold" font-family="sans-serif">AT SERVER</text>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- نوار فیلتر دسته‌بندی‌ها -->
+            <div class="cat-scroll" role="tablist">
+                <button type="button" class="cat-pill active" data-cat="all" onclick="filterCategory('all')">همه سرویس‌ها</button>
+                <button type="button" class="cat-pill" data-cat="Dns ultra" onclick="filterCategory('Dns ultra')">Dns ultra</button>
+                <button type="button" class="cat-pill" data-cat="WireGuard" onclick="filterCategory('WireGuard')">WireGuard</button>
+                <button type="button" class="cat-pill" data-cat="HOST" onclick="filterCategory('HOST')">HOST</button>
+                <button type="button" class="cat-pill" data-cat="2000" onclick="filterCategory('2000')">2000</button>
+            </div>
+
+            <!-- وضعیت زنده شبکه (۱۴ کشور) -->
+            <div class="sec-head">
+                <h2 class="sec-title">وضعیت زنده شبکه (۱۴ کشور)</h2>
+                <span style="font-size:11.5px; font-weight:700; color:var(--text-muted);">سفارش‌گیری باز</span>
+            </div>
+
+            <div class="network-cards-row">
+                <div class="net-card" onclick="openCountryModal()">
+                    <div class="net-card-top">
+                        <span class="net-card-title">آلمان • فرانکفورت</span>
+                        <span id="net-ping-eu" class="net-card-ping">موجود</span>
+                    </div>
+                    <div class="net-card-sub">Dns ultra و WireGuard</div>
+                </div>
+
+                <div class="net-card" onclick="openCountryModal()">
+                    <div class="net-card-top">
+                        <span class="net-card-title">ترکیه • امارات • اروپا</span>
+                        <span id="net-ping-me" class="net-card-ping">موجود</span>
+                    </div>
+                    <div class="net-card-sub">سرویس 2000 و میزبانی HOST</div>
+                </div>
+            </div>
+
+            <!-- محصولات ویژه AT server -->
+            <div class="sec-head">
+                <h2 class="sec-title">محصولات ویژه AT server</h2>
+                <button type="button" class="sec-link" onclick="openCountryModal()">همه ۱۴ کشور</button>
+            </div>
+
+            <div id="featured-products-list" class="products-stack"></div>
+
+        </section>
+
+        <!-- =================================================== -->
+        <!-- ۲. نمای جزئیات پلن و خرید (Configuration & Checkout) -->
+        <!-- =================================================== -->
+        <section id="view-buy" class="view-panel">
+            <div class="sec-head">
+                <h2 class="sec-title">جزئیات پلن و خرید</h2>
+                <button type="button" class="btn-dark" style="padding:6px 12px; font-size:12px;" onclick="switchView('store')">بازگشت</button>
+            </div>
+
+            <!-- انتخابگر ۲×۲ سرویس‌ها -->
+            <div class="config-card">
+                <div style="font-size:12.5px; color:var(--text-secondary); margin-bottom:10px; font-weight:700;">انتخاب نوع سرویس:</div>
+                <div id="service-selector-2x2" class="grid-2x2"></div>
+
+                <!-- کارت خلاصه سرویس انتخاب‌شده -->
+                <div style="background:var(--bg-card-inner); border:1px solid var(--border-main); border-radius:16px; padding:14px; margin-top:14px;">
+                    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+                        <div>
+                            <span style="font-size:11px; color:var(--cyan); font-weight:700;">پوشش ۱۴ کشور گیمینگ</span>
+                            <h3 id="cfg-srv-title" style="font-size:19px; font-weight:900; direction:ltr; text-align:right;">Dns ultra</h3>
+                        </div>
+                        <span id="cfg-srv-ping" class="ping-tag" style="display:none"></span>
+                    </div>
+                    <p id="cfg-srv-desc" style="font-size:12px; color:var(--text-secondary); margin-top:6px;"></p>
+
+                    <div class="summary-stats-3">
+                        <div>
+                            <span class="stat-lbl">تعرفه هر گیگ</span>
+                            <span id="cfg-srv-rate" class="stat-val" style="color:var(--cyan);">—</span>
+                        </div>
+                        <div>
+                            <span class="stat-lbl">وضعیت موجودی</span>
+                            <span id="cfg-srv-stock" class="stat-val" style="color:var(--green);">موجود</span>
+                        </div>
+                        <div>
+                            <span class="stat-lbl">نحوه تحویل</span>
+                            <span id="cfg-srv-delivery" class="stat-val">پس از تأیید پرداخت</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- انتخاب لوکیشن از ۱۴ کشور -->
+            <div class="config-card">
+                <div class="slider-header">
+                    <span>انتخاب لوکیشن سرور (۱۴ کشور)</span>
+                    <span id="cfg-country-ping-badge" class="ping-tag" style="display:none"></span>
+                </div>
+                <button type="button" class="country-trigger" onclick="openCountryModal()">
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <span id="cfg-country-flag" style="font-size:20px;">🇩🇪</span>
+                        <div>
+                            <div id="cfg-country-name" style="font-size:13.5px; font-weight:800;">آلمان (فرانکفورت - Gaming Pro)</div>
+                            <div style="font-size:11px; color:var(--text-secondary);">برای تغییر کشور کلیک کنید</div>
+                        </div>
+                    </div>
+                    <span style="color:var(--cyan); font-size:12px; font-weight:800;">تغییر کشور ←</span>
+                </button>
+            </div>
+
+            <!-- انتخاب حجم (۵ تا ۱۰۰۰ گیگابایت) و زمان (۱ تا ۹۰ روز) -->
+            <div class="config-card">
+                <!-- حجم -->
+                <div style="margin-bottom:20px;">
+                    <div class="slider-header">
+                        <span>حجم ترافیک (۵ تا ۱۰۰۰ گیگابایت)</span>
+                        <span id="cfg-vol-label" style="color:var(--cyan);">— گیگابایت</span>
+                    </div>
+                    <div class="slider-row">
+                        <input type="range" id="vol-slider" min="5" max="1000" step="5" value="50" oninput="updateVolume(this.value)">
+                        <input type="number" id="vol-number" class="num-input" min="5" max="1000" value="50" onchange="updateVolume(this.value)">
+                    </div>
+                    <div class="quick-pills" id="vol-pills">
+                        <button type="button" class="q-pill" data-v="5" onclick="updateVolume(5)">۵ گیگ</button>
+                        <button type="button" class="q-pill" data-v="20" onclick="updateVolume(20)">۲۰ گیگ</button>
+                        <button type="button" class="q-pill active" data-v="50" onclick="updateVolume(50)">۵۰ گیگ</button>
+                        <button type="button" class="q-pill" data-v="100" onclick="updateVolume(100)">۱۰۰ گیگ</button>
+                        <button type="button" class="q-pill" data-v="250" onclick="updateVolume(250)">۲۵۰ گیگ</button>
+                        <button type="button" class="q-pill" data-v="500" onclick="updateVolume(500)">۵۰۰ گیگ</button>
+                        <button type="button" class="q-pill" data-v="1000" onclick="updateVolume(1000)">۱۰۰۰ گیگ</button>
+                    </div>
+                </div>
+
+                <!-- مدت زمان -->
+                <div>
+                    <div class="slider-header">
+                        <span>مدت زمان اشتراک (۱ تا ۹۰ روز)</span>
+                        <span id="cfg-days-label" style="color:var(--green);">— روزه</span>
+                    </div>
+                    <div class="slider-row">
+                        <input type="range" id="days-slider" min="1" max="90" step="1" value="30" oninput="updateDays(this.value)">
+                        <input type="number" id="days-number" class="num-input" min="1" max="90" value="30" onchange="updateDays(this.value)">
+                    </div>
+                    <div class="quick-pills" id="days-pills">
+                        <button type="button" class="q-pill" data-d="1" onclick="updateDays(1)">۱ روزه</button>
+                        <button type="button" class="q-pill" data-d="7" onclick="updateDays(7)">۷ روزه</button>
+                        <button type="button" class="q-pill" data-d="15" onclick="updateDays(15)">۱۵ روزه</button>
+                        <button type="button" class="q-pill active" data-d="30" onclick="updateDays(30)">۳۰ روزه</button>
+                        <button type="button" class="q-pill" data-d="60" onclick="updateDays(60)">۶۰ روزه</button>
+                        <button type="button" class="q-pill" data-d="90" onclick="updateDays(90)">۹۰ روزه</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- بخش تکمیل خرید و پرداخت -->
+            <div class="config-card">
+                <h3 style="font-size:15px; font-weight:800; margin-bottom:12px;">اطلاعات تحویل و روش پرداخت</h3>
+
+                <div style="margin-bottom:12px;">
+                    <label style="display:block; font-size:12px; color:var(--text-secondary); margin-bottom:6px;" for="checkout-customer">نام یا آیدی تلگرام / شماره موبایل:</label>
+                    <input type="text" id="checkout-customer" class="text-input" placeholder="مثلاً: @AT_Gamer یا 09123456789">
+                </div>
+
+                <!-- کد تخفیف -->
+                <div style="margin-bottom:14px;">
+                    <label style="display:block; font-size:12px; color:var(--text-secondary); margin-bottom:6px;" for="checkout-promo">کد تخفیف (کد نمونه: AT10 برای ۱۰٪ تخفیف):</label>
+                    <div style="display:flex; gap:8px;">
+                        <input type="text" id="checkout-promo" class="text-input" placeholder="AT10" dir="ltr">
+                        <button type="button" class="btn-dark" onclick="applyPromoCode()">اعمال کد</button>
+                    </div>
+                </div>
+
+                <!-- روش‌های پرداخت -->
+                <div style="margin-bottom:14px;">
+                    <div style="font-size:12px; color:var(--text-secondary); margin-bottom:8px;">انتخاب روش پرداخت:</div>
+
+                    <div class="pay-method-card active" data-pm="wallet" onclick="selectPayMethod('wallet')">
+                        <div>
+                            <div style="font-size:13px; font-weight:800;">پرداخت از کیف پول</div>
+                            <div style="font-size:11px; color:var(--text-secondary);">موجودی فعلی: <strong id="checkout-wallet-bal" style="color:var(--cyan);">۰ تومان</strong></div>
+                        </div>
+                        <span class="green-pill">آنی</span>
+                    </div>
+
+                    <!-- هشدار کمبود موجودی + شارژ سریع ۱ کلیکی -->
+                    <div id="insufficient-wallet-alert" style="display:none; background:var(--amber-bg); border:1px solid rgba(245,158,11,0.4); border-radius:12px; padding:10px 12px; margin-bottom:8px;">
+                        <div style="font-size:12px; color:var(--amber); font-weight:800; margin-bottom:6px;">
+                            موجودی کیف پول <span id="wallet-shortfall-text">۰ تومان</span> کم دارد.
+                        </div>
+                        <button type="button" class="btn-cyan" style="padding:7px 13px; font-size:11.5px;" onclick="oneClickTopupShortfall()">
+                            شارژ سریع کیف پول
+                        </button>
+                    </div>
+
+                    <div class="pay-method-card" data-pm="gateway" onclick="selectPayMethod('gateway')">
+                        <div>
+                            <div style="font-size:13px; font-weight:800;">درگاه پرداخت آنلاین (شتاب)</div>
+                            <div style="font-size:11px; color:var(--text-secondary);">در حال حاضر غیرفعال — فقط پس از اتصال درگاه واقعی</div>
+                        </div>
+                        <span class="ping-tag">آنلاین</span>
+                    </div>
+
+                    <div class="pay-method-card" data-pm="card" onclick="selectPayMethod('card')">
+                        <div>
+                            <div style="font-size:13px; font-weight:800;">کارت به کارت (ثبت فیش واریزی)</div>
+                            <div style="font-size:11px; color:var(--text-secondary);">صدور رسید در انتظار تایید برای مدیریت</div>
+                        </div>
+                        <span style="padding:3px 9px; border-radius:999px; background:var(--amber-bg); color:var(--amber); font-size:11px; font-weight:800;">بررسی ادمین</span>
+                    </div>
+
+                    <!-- کادر شماره کارت و کد پیگیری -->
+                    <div id="card-to-card-fields" style="display:none; background:var(--bg-card-inner); border:1px solid var(--border-light); border-radius:12px; padding:12px; margin-top:6px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-size:12px;">
+                            <span style="color:var(--text-secondary);">شماره کارت AT server:</span>
+                            <button type="button" class="tag-btn cyan" id="card-number-btn" onclick="copyCardNumber()" dir="ltr">—</button>
+                        </div>
+                        <input type="text" id="card-tracking-input" class="text-input" placeholder="شماره پیگیری یا ۴ رقم آخر کارت واریزی">
+                    </div>
+                </div>
+
+                <!-- محاسبه پویای فاکتور -->
+                <div style="background:var(--bg-card-inner); border:1px solid var(--border-main); border-radius:14px; padding:12px 14px; margin-bottom:14px;">
+                    <div class="calc-line">
+                        <span style="color:var(--text-secondary);">فرمول محاسبه:</span>
+                        <strong id="calc-formula-text" style="font-size:12px;">—</strong>
+                    </div>
+                    <div class="calc-line">
+                        <span style="color:var(--text-secondary);">مدت و لوکیشن:</span>
+                        <span id="calc-meta-text" style="font-size:12px;">—</span>
+                    </div>
+                    <div id="calc-discount-line" class="calc-line" style="display:none; color:var(--green);">
+                        <span>تخفیف AT10 (۱۰٪):</span>
+                        <span id="calc-discount-val">-۰ تومان</span>
+                    </div>
+                    <div class="calc-total">
+                        <span>مبلغ قابل پرداخت:</span>
+                        <span id="calc-final-price" style="color:var(--cyan);">۰ تومان</span>
+                    </div>
+                </div>
+
+                <div style="display:grid; grid-template-columns: 1.4fr 1fr; gap:10px;">
+                    <button type="button" class="btn-cyan" id="submit-direct-btn" onclick="submitDirectPurchase()">
+                        پرداخت و ثبت سفارش
+                    </button>
+                    <button type="button" class="btn-dark" onclick="addCurrentPlanToCart()">
+                        افزودن به سبد خرید
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================== -->
+        <!-- ۳. نمای اشتراک‌های فعال من (مطابق فریم 00:09 ویدیو)  -->
+        <!-- =================================================== -->
+        <section id="view-subs" class="view-panel">
+            <div class="sec-head">
+                <h2 class="sec-title">اشتراک‌های فعال من</h2>
+                <span id="subs-active-count" class="green-pill">۰ سرویس فعال</span>
+            </div>
+
+            <div id="my-subscriptions-list"></div>
+
+            <div class="sec-head" style="margin-top:22px;">
+                <h2 class="sec-title">تاریخچه سفارش‌ها</h2>
+                <button type="button" class="sec-link" onclick="switchView('orders')">پیگیری سفارش‌ها</button>
+            </div>
+
+            <div id="order-history-list"></div>
+        </section>
+
+        <!-- =================================================== -->
+        <!-- ۴. نمای کیف پول و مدیریت رسیدها (Wallet & Admin)    -->
+        <!-- =================================================== -->
+        <section id="view-wallet" class="view-panel">
+            <!-- کارت کیف پول -->
+            <div class="wallet-card-hero">
+                <span class="green-pill">کیف پول AT server</span>
+                <div id="wallet-main-balance" class="wallet-big-num">۰ تومان</div>
+
+                <div style="font-size:12px; color:var(--text-secondary); margin-bottom:8px;">شارژ سریع موجودی:</div>
+                <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:8px; margin-bottom:10px;">
+                    <button type="button" class="btn-dark" onclick="quickTopupAmount(100000)">+ ۱۰۰,۰۰۰ تومان</button>
+                    <button type="button" class="btn-dark" onclick="quickTopupAmount(250000)">+ ۲۵۰,۰۰۰ تومان</button>
+                    <button type="button" class="btn-dark" onclick="quickTopupAmount(500000)">+ ۵۰۰,۰۰۰ تومان</button>
+                    <button type="button" class="btn-dark" onclick="quickTopupAmount(1000000)">+ ۱,۰۰۰,۰۰۰ تومان</button>
+                </div>
+
+                <div style="display:flex; gap:8px;">
+                    <input type="number" id="custom-topup-input" class="text-input" min="10000" step="10000" placeholder="مبلغ دلخواه به تومان (مثلاً 300000)">
+                    <button type="button" class="btn-cyan" style="white-space:nowrap;" onclick="customTopupWallet()">شارژ کیف پول</button>
+                </div>
+            </div>
+
+            <!-- تراکنش‌های اخیر کیف پول -->
+            <div class="config-card">
+                <div class="sec-head">
+                    <h3 style="font-size:15px; font-weight:800;">تراکنش‌های اخیر کیف پول</h3>
+                    <span id="tx-count-lbl" style="font-size:11.5px; color:var(--cyan);">۱ تراکنش</span>
+                </div>
+                <div id="wallet-transactions-list"></div>
+            </div>
+
+            <!-- رسیدهای من (دید مشتری) -->
+            <div class="sec-head" style="margin-top:20px;">
+                <h2 class="sec-title">رسیدهای پرداخت من</h2>
+                <button type="button" class="sec-link" onclick="switchView('orders')">سفارش‌های من</button>
+            </div>
+            <div id="my-receipts-list"></div>
+            <div class="notice info" style="margin-top:12px;">بررسی رسیدهای واریزی و تأیید پرداخت‌ها فقط در پنل مدیریت (<a href="/admin" style="color:var(--cyan); font-weight:800;">/admin</a>) انجام می‌شود.</div>
+</section>
+
+    </main>
+
+        <!-- =================================================== -->
+        <!-- ۵. نمای ورود / ثبت‌نام / بازیابی رمز عبور             -->
+        <!-- =================================================== -->
+        <section id="view-auth" class="view-panel">
+            <div class="auth-wrap">
+                <!-- ورود -->
+                <div id="auth-login-box" class="auth-card">
+                    <h2>ورود به حساب AT server</h2>
+                    <p class="auth-sub">سفارش‌ها، کیف پول و اشتراک‌های خود را مدیریت کنید.</p>
+                    <form onsubmit="return submitLogin(event)">
+                        <div class="field">
+                            <label for="login-email">ایمیل</label>
+                            <input type="email" id="login-email" class="text-input" dir="ltr" autocomplete="email" required placeholder="you@example.com">
+                        </div>
+                        <div class="field">
+                            <label for="login-pass">رمز عبور</label>
+                            <input type="password" id="login-pass" class="text-input" dir="ltr" autocomplete="current-password" required minlength="8" placeholder="••••••••">
+                        </div>
+                        <button type="submit" class="btn-cyan full" id="login-submit-btn">ورود</button>
+                    </form>
+                    <div class="row-between mt-10">
+                        <button type="button" class="link-cyan" onclick="showAuthMode('recover')">رمز عبور را فراموش کردم</button>
+                        <button type="button" class="link-cyan" onclick="showAuthMode('register')">ثبت‌نام حساب جدید</button>
+                    </div>
+                </div>
+
+                <!-- ثبت‌نام -->
+                <div id="auth-register-box" class="auth-card hidden">
+                    <h2>ساخت حساب جدید</h2>
+                    <p class="auth-sub">ثبت‌نام با ایمیل — رمز عبور به‌صورت امن هش می‌شود.</p>
+                    <form onsubmit="return submitRegister(event)">
+                        <div class="field">
+                            <label for="reg-name">نام و نام خانوادگی</label>
+                            <input type="text" id="reg-name" class="text-input" maxlength="80" placeholder="مثلاً: علی رضایی">
+                        </div>
+                        <div class="field">
+                            <label for="reg-email">ایمیل</label>
+                            <input type="email" id="reg-email" class="text-input" dir="ltr" autocomplete="email" required placeholder="you@example.com">
+                        </div>
+                        <div class="field">
+                            <label for="reg-phone">شماره تماس (اختیاری)</label>
+                            <input type="tel" id="reg-phone" class="text-input" dir="ltr" autocomplete="tel" placeholder="09123456789">
+                        </div>
+                        <div class="field">
+                            <label for="reg-pass">رمز عبور (حداقل ۸ کاراکتر)</label>
+                            <input type="password" id="reg-pass" class="text-input" dir="ltr" autocomplete="new-password" required minlength="8" placeholder="••••••••">
+                        </div>
+                        <div class="field">
+                            <label for="reg-pass2">تکرار رمز عبور</label>
+                            <input type="password" id="reg-pass2" class="text-input" dir="ltr" autocomplete="new-password" required minlength="8" placeholder="••••••••">
+                        </div>
+                        <button type="submit" class="btn-cyan full" id="reg-submit-btn">ثبت‌نام و ورود</button>
+                    </form>
+                    <div class="auth-alt">قبلاً حساب دارید؟ <button type="button" class="link-cyan" onclick="showAuthMode('login')">ورود</button></div>
+                </div>
+
+                <!-- بازیابی رمز -->
+                <div id="auth-recover-box" class="auth-card hidden">
+                    <h2>بازیابی رمز عبور</h2>
+                    <p class="auth-sub">ایمیل حساب را وارد کنید؛ لینک بازیابی برای شما ارسال می‌شود.</p>
+                    <form onsubmit="return submitRecover(event)">
+                        <div class="field">
+                            <label for="rec-email">ایمیل</label>
+                            <input type="email" id="rec-email" class="text-input" dir="ltr" required placeholder="you@example.com">
+                        </div>
+                        <button type="submit" class="btn-cyan full" id="rec-submit-btn">ارسال لینک بازیابی</button>
+                    </form>
+                    <div class="auth-alt"><button type="button" class="link-cyan" onclick="showAuthMode('login')">بازگشت به ورود</button></div>
+                </div>
+
+                <!-- تغییر رمز با توکن -->
+                <div id="auth-reset-box" class="auth-card hidden">
+                    <h2>تغییر رمز عبور</h2>
+                    <p class="auth-sub">رمز عبور جدید خود را تعیین کنید.</p>
+                    <form onsubmit="return submitReset(event)">
+                        <div class="field">
+                            <label for="reset-pass">رمز عبور جدید</label>
+                            <input type="password" id="reset-pass" class="text-input" dir="ltr" required minlength="8" autocomplete="new-password">
+                        </div>
+                        <button type="submit" class="btn-cyan full" id="reset-submit-btn">ثبت رمز جدید</button>
+                    </form>
+                    <div class="auth-alt"><button type="button" class="link-cyan" onclick="showAuthMode('login')">بازگشت به ورود</button></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================== -->
+        <!-- ۶. نمای سفارش‌های من (تاریخچه + پیگیری + فاکتور)      -->
+        <!-- =================================================== -->
+        <section id="view-orders" class="view-panel">
+            <div class="sec-head">
+                <h2 class="sec-title">سفارش‌های من</h2>
+                <span id="orders-count-pill" class="green-pill">۰ سفارش</span>
+            </div>
+
+            <div class="cat-scroll" style="margin-bottom:12px;">
+                <button type="button" class="cat-pill active" data-of="all" onclick="setOrderFilter('all')">همه</button>
+                <button type="button" class="cat-pill" data-of="pending_payment" onclick="setOrderFilter('pending_payment')">در انتظار پرداخت</button>
+                <button type="button" class="cat-pill" data-of="awaiting_review" onclick="setOrderFilter('awaiting_review')">در انتظار بررسی رسید</button>
+                <button type="button" class="cat-pill" data-of="paid" onclick="setOrderFilter('paid')">پرداخت‌شده</button>
+                <button type="button" class="cat-pill" data-of="active" onclick="setOrderFilter('active')">فعال</button>
+                <button type="button" class="cat-pill" data-of="rejected" onclick="setOrderFilter('rejected')">رد شده</button>
+            </div>
+
+            <div id="orders-list"></div>
+        </section>
+
+        <!-- =================================================== -->
+        <!-- ۷. نمای حساب کاربری (پروفایل + امنیت)                -->
+        <!-- =================================================== -->
+        <section id="view-account" class="view-panel">
+            <div class="sec-head">
+                <h2 class="sec-title">حساب کاربری</h2>
+                <span id="account-role-pill" class="badge badge-cyan">مشتری</span>
+            </div>
+
+            <div id="account-guest-box" class="auth-wrap" style="margin-top:0;">
+                <div class="auth-card center">
+                    <div style="font-size:34px; margin-bottom:8px;">👤</div>
+                    <h2>هنوز وارد نشده‌اید</h2>
+                    <p class="auth-sub">برای مشاهده پروفایل، سفارش‌ها و کیف پول وارد حساب خود شوید.</p>
+                    <button type="button" class="btn-cyan full" onclick="switchView('auth')">ورود / ثبت‌نام</button>
+                </div>
+            </div>
+
+            <div id="account-user-box" class="hidden">
+                <div class="grid-2">
+                    <div class="list-card">
+                        <h3 style="font-size:14px; font-weight:900; margin-bottom:12px;">اطلاعات حساب</h3>
+                        <form onsubmit="return submitProfile(event)">
+                            <div class="field">
+                                <label for="acc-name">نام</label>
+                                <input type="text" id="acc-name" class="text-input" maxlength="80">
+                            </div>
+                            <div class="field">
+                                <label for="acc-email">ایمیل</label>
+                                <input type="email" id="acc-email" class="text-input" dir="ltr" disabled>
+                            </div>
+                            <div class="field">
+                                <label for="acc-phone">شماره تماس</label>
+                                <input type="tel" id="acc-phone" class="text-input" dir="ltr" placeholder="09123456789">
+                            </div>
+                            <button type="submit" class="btn-cyan" id="acc-save-btn">ذخیره تغییرات</button>
+                        </form>
+                    </div>
+
+                    <div class="list-card">
+                        <h3 style="font-size:14px; font-weight:900; margin-bottom:12px;">تغییر رمز عبور</h3>
+                        <form onsubmit="return submitPasswordChange(event)">
+                            <div class="field">
+                                <label for="acc-cur-pass">رمز عبور فعلی</label>
+                                <input type="password" id="acc-cur-pass" class="text-input" dir="ltr" required autocomplete="current-password">
+                            </div>
+                            <div class="field">
+                                <label for="acc-new-pass">رمز عبور جدید</label>
+                                <input type="password" id="acc-new-pass" class="text-input" dir="ltr" required minlength="8" autocomplete="new-password">
+                            </div>
+                            <button type="submit" class="btn-dark" id="acc-pass-btn">تغییر رمز</button>
+                        </form>
+                        <div class="demo-hint mt-10">
+                            نشست شما با کوکی امن و HttpOnly نگهداری می‌شود؛ هیچ رمز عبور یا اطلاعات حساس در LocalStorage ذخیره نمی‌شود.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="list-card mt-10">
+                    <div class="row-between">
+                        <div>
+                            <div style="font-size:13px; font-weight:800;">کیف پول</div>
+                            <div style="font-size:11.5px; color:var(--text-secondary);">موجودی و تاریخچه تراکنش‌ها</div>
+                        </div>
+                        <button type="button" class="btn-dark btn-sm" onclick="switchView('wallet')">مشاهده کیف پول</button>
+                    </div>
+                    <div class="list-row mt-10">
+                        <div>
+                            <div style="font-size:13px; font-weight:800;">اشتراک‌های فعال</div>
+                            <div style="font-size:11.5px; color:var(--text-secondary);">سرویس‌های تحویل‌شده و اعتبار باقی‌مانده</div>
+                        </div>
+                        <button type="button" class="btn-dark btn-sm" onclick="switchView('subs')">مشاهده اشتراک‌ها</button>
+                    </div>
+                    <div class="list-row">
+                        <div>
+                            <div style="font-size:13px; font-weight:800;">سفارش‌ها و فاکتورها</div>
+                            <div style="font-size:11.5px; color:var(--text-secondary);">پیگیری وضعیت و چاپ فاکتور خرید</div>
+                        </div>
+                        <button type="button" class="btn-dark btn-sm" onclick="switchView('orders')">مشاهده سفارش‌ها</button>
+                    </div>
+                    <div class="list-row">
+                        <div>
+                            <div style="font-size:13px; font-weight:800;">خروج از حساب</div>
+                            <div style="font-size:11.5px; color:var(--text-secondary);">پایان نشست جاری روی این دستگاه</div>
+                        </div>
+                        <button type="button" class="btn-danger btn-sm" onclick="logout()">خروج</button>
+                    </div>
+                </div>
+
+                <div class="list-card">
+                    <div class="row-between">
+                        <div>
+                            <div style="font-size:13px; font-weight:800;">دسترسی مدیریت</div>
+                            <div style="font-size:11.5px; color:var(--text-secondary);" id="admin-access-hint">در حال بررسی…</div>
+                        </div>
+                        <a href="/admin" class="btn-dark btn-sm" style="text-decoration:none; display:inline-flex; align-items:center;">ورود به پنل /admin</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    <!-- ==================== مودال انتخاب لوکیشن سرور (۱۴ کشور - مطابق فریم 00:17 ویدیو) ==================== -->
+    <div id="country-modal" class="overlay-backdrop" onclick="if(event.target===this) closeOverlay('country-modal')">
+        <div class="modal-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <div>
+                    <h3 style="font-size:16px; font-weight:900;">انتخاب لوکیشن سرور (۱۴ کشور)</h3>
+                    <span style="font-size:11.5px; color:var(--text-secondary);">لوکیشن‌های قابل انتخاب برای سرور شما</span>
+                </div>
+                <button type="button" class="icon-btn" onclick="closeOverlay('country-modal')" aria-label="بستن">✕</button>
+            </div>
+
+            <input type="text" id="country-search-input" class="text-input" style="margin-bottom:12px;" placeholder="جستجوی کشور یا شهر (مثلاً: آلمان، ترکیه، امارات)..." oninput="renderCountryModalList()">
+
+            <div id="country-modal-list"></div>
+        </div>
+    </div>
+
+    <!-- ==================== کشوی سبد خرید ==================== -->
+    <div id="cart-modal" class="overlay-backdrop" onclick="if(event.target===this) closeOverlay('cart-modal')">
+        <div class="modal-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+                <h3 style="font-size:16px; font-weight:900;">سبد خرید AT server</h3>
+                <button type="button" class="icon-btn" onclick="closeOverlay('cart-modal')">✕</button>
+            </div>
+
+            <div id="cart-items-container" style="margin-bottom:14px;"></div>
+
+            <div style="display:flex; gap:8px; margin-bottom:14px;">
+                <input type="text" id="cart-promo-input" class="text-input" placeholder="کد تخفیف (AT10)" dir="ltr">
+                <button type="button" class="btn-dark" onclick="applyCartPromo()">اعمال</button>
+            </div>
+
+            <div style="background:var(--bg-card-inner); border:1px solid var(--border-main); border-radius:14px; padding:12px; margin-bottom:14px;">
+                <div class="calc-line">
+                    <span style="color:var(--text-secondary);">جمع کل سبد:</span>
+                    <strong id="cart-subtotal-val">۰ تومان</strong>
+                </div>
+                <div id="cart-disc-row" class="calc-line" style="display:none; color:var(--green);">
+                    <span>تخفیف AT10 (۱۰٪):</span>
+                    <span id="cart-disc-val">۰ تومان</span>
+                </div>
+                <div class="calc-total">
+                    <span>مبلغ نهایی:</span>
+                    <span id="cart-total-val" style="color:var(--cyan);">۰ تومان</span>
+                </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                <button type="button" class="btn-cyan" onclick="checkoutCart('wallet')">پرداخت با کیف پول</button>
+                <button type="button" class="btn-dark" onclick="checkoutCart('card')">کارت به کارت</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== مودال رسید رسمی و چاپ ==================== -->
+    <div id="invoice-modal" class="overlay-backdrop" onclick="if(event.target===this) closeOverlay('invoice-modal')">
+        <div class="modal-card">
+            <div id="printable-receipt-area"></div>
+            <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:14px;">
+                <button type="button" class="btn-cyan" onclick="window.print()">چاپ رسید</button>
+                <button type="button" class="btn-dark" onclick="closeOverlay('invoice-modal')">بستن</button>
+            </div>
+        </div>
+    </div>
+
+    
+</html>
