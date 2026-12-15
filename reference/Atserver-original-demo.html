@@ -1,0 +1,2465 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AT server | فروشگاه سرور و VPN گیمینگ</title>
+    <style>
+        /* تنظیمات رنگ و استایل مطابق نسخه تاییدشده در ویدیو */
+        :root {
+            --bg-body: #0E1117;
+            --bg-card: #161B22;
+            --bg-card-inner: #12161D;
+            --bg-pill: #1A202A;
+            --border-main: #232A35;
+            --border-light: #2E3746;
+            --cyan: #19D3F3;
+            --cyan-hover: #38DDF9;
+            --cyan-glow: rgba(25, 211, 243, 0.14);
+            --green: #22C55E;
+            --green-bg: #11291E;
+            --green-border: rgba(34, 197, 94, 0.35);
+            --amber: #F59E0B;
+            --amber-bg: #2A2010;
+            --red: #EF4444;
+            --red-bg: #2B1216;
+            --text-primary: #F8FAFC;
+            --text-secondary: #94A3B8;
+            --text-muted: #64748B;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: "Vazirmatn", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            overflow-x: hidden;
+            padding-bottom: 32px;
+        }
+
+        button, input, select, textarea {
+            font-family: inherit;
+            color: inherit;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            background: none;
+            transition: transform 0.14s ease, background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+        }
+
+        button:active {
+            transform: scale(0.97);
+        }
+
+        /* ==================== هدر چسبان بالا (مطابق ویدیو) ==================== */
+        .top-header {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: rgba(14, 17, 23, 0.94);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-main);
+        }
+
+        .header-container {
+            max-width: 980px;
+            margin: 0 auto;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+
+        .brand-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #132530, #161B22);
+            border: 1px solid var(--border-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .brand-name {
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--text-primary);
+            display: block;
+            line-height: 1.2;
+        }
+
+        .brand-tagline {
+            font-size: 11px;
+            color: var(--text-secondary);
+            display: block;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* کپسول پینگ زنده 18ms */
+        .live-ping-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: var(--green-bg);
+            border: 1px solid var(--green-border);
+            color: var(--green);
+            font-size: 12px;
+            font-weight: 800;
+            direction: ltr;
+        }
+
+        .ping-wave {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            animation: pulsePing 1.6s infinite;
+        }
+
+        @keyframes pulsePing {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.45; transform: scale(0.85); }
+        }
+
+        /* دکمه‌های آیکون‌دار هدر (سبد خرید، اشتراک‌ها، کیف پول) */
+        .icon-btn {
+            position: relative;
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-main);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-primary);
+        }
+
+        .icon-btn:hover, .icon-btn.active {
+            border-color: var(--cyan);
+            color: var(--cyan);
+        }
+
+        .cart-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            min-width: 18px;
+            height: 18px;
+            padding: 0 5px;
+            border-radius: 999px;
+            background: var(--cyan);
+            color: #051318;
+            font-size: 10.5px;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .wallet-chip-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            height: 38px;
+            padding: 0 11px;
+            border-radius: 12px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-main);
+            font-size: 11.5px;
+            font-weight: 800;
+            color: var(--cyan);
+        }
+
+        .wallet-chip-btn:hover, .wallet-chip-btn.active {
+            border-color: var(--cyan);
+            background: var(--cyan-glow);
+        }
+
+        /* نوار تب‌های دسترسی سریع زیر هدر */
+        .sub-nav-bar {
+            max-width: 980px;
+            margin: 0 auto;
+            padding: 0 16px 10px;
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .sub-nav-bar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .nav-tab-btn {
+            white-space: nowrap;
+            padding: 6px 13px;
+            border-radius: 999px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-main);
+            color: var(--text-secondary);
+            font-size: 12px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .nav-tab-btn.active {
+            background: var(--cyan-glow);
+            border-color: var(--cyan);
+            color: var(--cyan);
+            font-weight: 800;
+        }
+
+        /* ==================== کانتینر اصلی ==================== */
+        .main-wrap {
+            max-width: 980px;
+            margin: 0 auto;
+            padding: 14px 16px;
+        }
+
+        .view-panel {
+            display: none;
+            animation: panelFade 0.2s ease;
+        }
+
+        .view-panel.active {
+            display: block;
+        }
+
+        @keyframes panelFade {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ==================== بنر هیرو (مطابق ویدیو) ==================== */
+        .hero-banner {
+            background: linear-gradient(135deg, #131820 0%, #161B22 60%, #10212A 100%);
+            border: 1px solid var(--border-main);
+            border-radius: 22px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 18px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-content {
+            flex: 1;
+            z-index: 2;
+        }
+
+        .green-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 11px;
+            border-radius: 999px;
+            background: var(--green-bg);
+            border: 1px solid var(--green-border);
+            color: var(--green);
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .hero-heading {
+            font-size: 23px;
+            font-weight: 900;
+            line-height: 1.35;
+            margin: 10px 0 8px;
+            color: var(--text-primary);
+        }
+
+        .hero-sub {
+            font-size: 12.5px;
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+            max-width: 440px;
+        }
+
+        .btn-cyan {
+            background: var(--cyan);
+            color: #051318;
+            font-size: 13px;
+            font-weight: 800;
+            padding: 10px 18px;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+        }
+
+        .btn-cyan:hover {
+            background: var(--cyan-hover);
+        }
+
+        .btn-dark {
+            background: var(--bg-pill);
+            border: 1px solid var(--border-light);
+            color: var(--text-primary);
+            font-size: 12.5px;
+            font-weight: 700;
+            padding: 9px 15px;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn-dark:hover {
+            border-color: var(--cyan);
+            color: var(--cyan);
+        }
+
+        .hero-rack-art {
+            flex-shrink: 0;
+            opacity: 0.92;
+        }
+
+        /* ==================== فیلتر دسته‌بندی افقی (مطابق ویدیو) ==================== */
+        .cat-scroll {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+            margin-bottom: 20px;
+            scrollbar-width: none;
+        }
+
+        .cat-scroll::-webkit-scrollbar {
+            display: none;
+        }
+
+        .cat-pill {
+            white-space: nowrap;
+            padding: 9px 18px;
+            border-radius: 999px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-main);
+            color: var(--text-primary);
+            font-size: 12.5px;
+            font-weight: 700;
+        }
+
+        .cat-pill.active {
+            background: var(--cyan);
+            border-color: var(--cyan);
+            color: #051318;
+            font-weight: 800;
+        }
+
+        /* ==================== بخش وضعیت زنده شبکه (مطابق ویدیو) ==================== */
+        .sec-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .sec-title {
+            font-size: 16.5px;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+
+        .sec-link {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--cyan);
+        }
+
+        .network-cards-row {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 22px;
+        }
+
+        .net-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-main);
+            border-radius: 18px;
+            padding: 14px;
+            cursor: pointer;
+            transition: border-color 0.2s ease;
+        }
+
+        .net-card:hover {
+            border-color: var(--cyan);
+        }
+
+        .net-card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            margin-bottom: 6px;
+        }
+
+        .net-card-title {
+            font-size: 13.5px;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+
+        .net-card-ping {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--green);
+            direction: ltr;
+        }
+
+        .net-card-sub {
+            font-size: 11.5px;
+            color: var(--text-secondary);
+        }
+
+        /* ==================== لیست محصولات ویژه (مطابق ویدیو) ==================== */
+        .products-stack {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .prod-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-main);
+            border-radius: 20px;
+            padding: 18px;
+            transition: border-color 0.2s ease;
+        }
+
+        .prod-card:hover {
+            border-color: var(--border-light);
+        }
+
+        .prod-card-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .prod-title {
+            font-size: 18px;
+            font-weight: 900;
+            color: var(--text-primary);
+            direction: ltr;
+            text-align: right;
+        }
+
+        .ping-tag {
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: var(--green-bg);
+            border: 1px solid var(--green-border);
+            color: var(--green);
+            font-size: 11.5px;
+            font-weight: 800;
+            direction: ltr;
+            flex-shrink: 0;
+        }
+
+        .prod-desc {
+            font-size: 12.5px;
+            color: var(--text-secondary);
+            margin-bottom: 14px;
+            line-height: 1.65;
+        }
+
+        .prod-divider {
+            height: 1px;
+            background: var(--border-main);
+            margin-bottom: 14px;
+        }
+
+        .prod-bottom {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .prod-price-box {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .prod-price {
+            font-size: 16px;
+            font-weight: 900;
+            color: var(--text-primary);
+        }
+
+        .prod-unit {
+            font-size: 11px;
+            color: var(--cyan);
+            font-weight: 700;
+        }
+
+        .prod-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* ==================== نمای جزئیات پلن و خرید کامل ==================== */
+        .config-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-main);
+            border-radius: 20px;
+            padding: 18px;
+            margin-bottom: 14px;
+        }
+
+        .grid-2x2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .service-tile {
+            background: var(--bg-card-inner);
+            border: 1.5px solid var(--border-main);
+            border-radius: 14px;
+            padding: 12px 14px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+        }
+
+        .service-tile.active {
+            background: var(--cyan);
+            border-color: var(--cyan);
+            color: #051318;
+        }
+
+        .service-tile-name {
+            font-size: 14.5px;
+            font-weight: 900;
+            direction: ltr;
+        }
+
+        .service-tile-rate {
+            font-size: 11px;
+            font-weight: 700;
+            opacity: 0.88;
+        }
+
+        .summary-stats-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            padding-top: 12px;
+            margin-top: 12px;
+            border-top: 1px solid var(--border-main);
+            text-align: center;
+        }
+
+        .stat-lbl {
+            font-size: 11px;
+            color: var(--text-secondary);
+            display: block;
+        }
+
+        .stat-val {
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+
+        /* انتخابگر کشورها */
+        .country-trigger {
+            width: 100%;
+            background: var(--bg-card-inner);
+            border: 1px solid var(--border-light);
+            border-radius: 14px;
+            padding: 12px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            text-align: right;
+        }
+
+        .country-trigger:hover {
+            border-color: var(--cyan);
+        }
+
+        /* اسلایدرها و ورودی حجم و زمان */
+        .slider-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-size: 13.5px;
+            font-weight: 800;
+        }
+
+        .slider-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        input[type="range"] {
+            flex: 1;
+            accent-color: var(--cyan);
+            height: 6px;
+            cursor: pointer;
+        }
+
+        .num-input {
+            width: 88px;
+            background: var(--bg-card-inner);
+            border: 1px solid var(--border-light);
+            border-radius: 10px;
+            padding: 8px;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 900;
+            color: var(--cyan);
+            outline: none;
+        }
+
+        .num-input:focus {
+            border-color: var(--cyan);
+        }
+
+        .quick-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .q-pill {
+            padding: 6px 11px;
+            border-radius: 999px;
+            background: var(--bg-card-inner);
+            border: 1px solid var(--border-main);
+            color: var(--text-secondary);
+            font-size: 11.5px;
+            font-weight: 700;
+        }
+
+        .q-pill.active, .q-pill:hover {
+            border-color: var(--cyan);
+            color: var(--cyan);
+            background: var(--cyan-glow);
+        }
+
+        .text-input {
+            width: 100%;
+            background: var(--bg-card-inner);
+            border: 1px solid var(--border-light);
+            border-radius: 12px;
+            padding: 11px 13px;
+            font-size: 13px;
+            color: var(--text-primary);
+            outline: none;
+        }
+
+        .text-input:focus {
+            border-color: var(--cyan);
+        }
+
+        .pay-method-card {
+            background: var(--bg-card-inner);
+            border: 1.5px solid var(--border-main);
+            border-radius: 14px;
+            padding: 12px 14px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .pay-method-card.active {
+            border-color: var(--cyan);
+            background: var(--cyan-glow);
+        }
+
+        .calc-line {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            padding: 6px 0;
+        }
+
+        .calc-total {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 10px;
+            margin-top: 8px;
+            border-top: 1px solid var(--border-main);
+            font-size: 16px;
+            font-weight: 900;
+        }
+
+        /* ==================== نمای اشتراک‌های فعال من (مطابق فریم 00:09 ویدیو) ==================== */
+        .sub-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-main);
+            border-radius: 20px;
+            padding: 18px;
+            margin-bottom: 14px;
+        }
+
+        .sub-info-box {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            background: var(--bg-card-inner);
+            border: 1px solid var(--border-main);
+            border-radius: 14px;
+            padding: 12px 8px;
+            margin: 14px 0;
+            text-align: center;
+        }
+
+        .sub-btn-row {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .sub-btn-outline {
+            background: var(--bg-card-inner);
+            border: 1px solid var(--border-light);
+            border-radius: 12px;
+            padding: 10px;
+            font-size: 12.5px;
+            font-weight: 800;
+            color: var(--text-primary);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .sub-btn-outline.cyan-border {
+            border-color: rgba(25, 211, 243, 0.45);
+            color: var(--cyan);
+        }
+
+        .sub-footer-links {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 10px;
+            border-top: 1px solid var(--border-main);
+            font-size: 12.5px;
+            font-weight: 800;
+        }
+
+        /* کارت‌های تاریخچه سفارش‌ها (مطابق پایین فریم 00:09 ویدیو) */
+        .order-hist-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-main);
+            border-radius: 16px;
+            padding: 14px 16px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        /* ==================== نمای کیف پول و مدیریت رسیدها ==================== */
+        .wallet-card-hero {
+            background: linear-gradient(135deg, #11242F 0%, #161B22 100%);
+            border: 1px solid rgba(25, 211, 243, 0.35);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+
+        .wallet-big-num {
+            font-size: 28px;
+            font-weight: 900;
+            color: var(--cyan);
+            margin: 6px 0 14px;
+        }
+
+        .admin-receipt-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-main);
+            border-radius: 18px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+
+        .receipt-meta-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            background: var(--bg-card-inner);
+            border: 1px solid var(--border-main);
+            border-radius: 12px;
+            padding: 10px 12px;
+            margin: 10px 0;
+            font-size: 12px;
+        }
+
+        .admin-actions-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 10px;
+        }
+
+        .tag-btn {
+            padding: 6px 10px;
+            border-radius: 9px;
+            font-size: 11px;
+            font-weight: 800;
+            background: var(--bg-card-inner);
+            border: 1px solid var(--border-light);
+        }
+
+        .tag-btn.green { color: var(--green); border-color: var(--green-border); }
+        .tag-btn.amber { color: var(--amber); border-color: rgba(245, 158, 11, 0.4); }
+        .tag-btn.red { color: var(--red); border-color: rgba(239, 68, 68, 0.4); }
+        .tag-btn.cyan { color: var(--cyan); border-color: rgba(25, 211, 243, 0.4); }
+
+        /* ==================== مودال‌ها و کشوی سبد خرید ==================== */
+        .overlay-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 70;
+            background: rgba(0, 0, 0, 0.78);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .overlay-backdrop.open {
+            display: flex;
+        }
+
+        .modal-card {
+            background: var(--bg-body);
+            border: 1px solid var(--border-light);
+            border-radius: 22px;
+            width: 100%;
+            max-width: 480px;
+            max-height: 88vh;
+            overflow-y: auto;
+            padding: 18px;
+            animation: panelFade 0.2s ease;
+        }
+
+        .country-option-row {
+            width: 100%;
+            background: var(--bg-card);
+            border: 1px solid var(--border-main);
+            border-radius: 16px;
+            padding: 12px 14px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            text-align: right;
+        }
+
+        .country-option-row:hover, .country-option-row.active {
+            border-color: var(--cyan);
+            background: var(--cyan-glow);
+        }
+
+        /* پیام توست */
+        .toast-box {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 95;
+            width: 92%;
+            max-width: 420px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            pointer-events: none;
+        }
+
+        .toast-item {
+            background: #1B222D;
+            border: 1px solid var(--cyan);
+            color: var(--text-primary);
+            padding: 11px 15px;
+            border-radius: 14px;
+            font-size: 12.5px;
+            font-weight: 800;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+            animation: panelFade 0.2s ease;
+        }
+
+        /* واکنش‌گرایی دسکتاپ */
+        @media (min-width: 768px) {
+            .hero-banner {
+                padding: 28px;
+            }
+            .hero-heading {
+                font-size: 28px;
+            }
+            .products-stack {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .receipt-meta-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        @media print {
+            body * { visibility: hidden; }
+            #printable-receipt-area, #printable-receipt-area * { visibility: visible; }
+            #printable-receipt-area {
+                position: fixed;
+                inset: 0;
+                background: #fff;
+                color: #000;
+                padding: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="toast-box" class="toast-box"></div>
+
+    <!-- ==================== هدر چسبان بالا ==================== -->
+    <header class="top-header">
+        <div class="header-container">
+            <!-- سمت راست: برند + دکمه‌های دسترسی سریع -->
+            <div class="header-right">
+                <div class="brand-wrap" onclick="switchView('store')">
+                    <div class="brand-icon" aria-hidden="true">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#19D3F3" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="2" y="3" width="20" height="7" rx="2"></rect>
+                            <rect x="2" y="14" width="20" height="7" rx="2"></rect>
+                            <circle cx="6" cy="6.5" r="1" fill="#22C55E" stroke="none"></circle>
+                            <circle cx="6" cy="17.5" r="1" fill="#22C55E" stroke="none"></circle>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="brand-name" dir="ltr">AT server</span>
+                        <span class="brand-tagline">فروشگاه سرور و VPN</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- سمت چپ: پینگ زنده 18ms + کیف پول + سبد خرید -->
+            <div class="header-left">
+                <div class="live-ping-badge" title="پینگ زنده سرورها">
+                    <span id="header-ping-val">18ms</span>
+                    <span class="ping-wave" aria-hidden="true">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M5 12.55a11 11 0 0 1 14.08 0"></path>
+                            <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+                            <circle cx="12" cy="20" r="1"></circle>
+                        </svg>
+                    </span>
+                </div>
+
+                <button type="button" class="wallet-chip-btn" id="hdr-wallet-btn" onclick="switchView('wallet')" title="کیف پول و رسیدها">
+                    <span id="header-wallet-val">۵۰۰,۰۰۰ ت</span>
+                </button>
+
+                <button type="button" class="icon-btn" onclick="openCartModal()" title="سبد خرید">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <path d="M16 10a4 4 0 0 1-8 0"></path>
+                    </svg>
+                    <span id="cart-count-badge" class="cart-badge">1</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- نوار تب‌های اصلی مینی‌اپ -->
+        <nav class="sub-nav-bar" aria-label="ناوبری بخش‌ها">
+            <button type="button" class="nav-tab-btn active" data-tab="store" onclick="switchView('store')">فروشگاه</button>
+            <button type="button" class="nav-tab-btn" data-tab="buy" onclick="switchView('buy')">جزئیات پلن و خرید</button>
+            <button type="button" class="nav-tab-btn" data-tab="subs" onclick="switchView('subs')">اشتراک‌های من</button>
+            <button type="button" class="nav-tab-btn" data-tab="wallet" onclick="switchView('wallet')">کیف پول و رسیدها</button>
+        </nav>
+    </header>
+
+    <!-- ==================== محتوای اصلی ==================== -->
+    <main class="main-wrap">
+
+        <!-- =================================================== -->
+        <!-- ۱. نمای فروشگاه (Store View - مطابق فریم‌های ویدیو)  -->
+        <!-- =================================================== -->
+        <section id="view-store" class="view-panel active">
+
+            <!-- بنر هیرو -->
+            <div class="hero-banner">
+                <div class="hero-content">
+                    <span class="green-pill">پوشش ۱۴ کشور برتر • تحویل آنی</span>
+                    <h1 class="hero-heading">پینگ زیر 20ms در تمام بازی‌ها</h1>
+                    <p class="hero-sub">
+                        سرویس‌های Host، WireGuard، 2000 و Dns ultra با انتخاب حجم و زمان دلخواه در ۱۴ کشور گیمینگ جهان.
+                    </p>
+                    <button type="button" class="btn-cyan" onclick="openCountryModal()">
+                        <span>انتخاب از ۱۴ کشور</span>
+                        <span>←</span>
+                    </button>
+                </div>
+
+                <!-- گرافیک رک سرور -->
+                <div class="hero-rack-art" aria-hidden="true">
+                    <svg width="115" height="136" viewBox="0 0 115 136" fill="none">
+                        <rect x="6" y="4" width="103" height="128" rx="14" fill="#0E1117" stroke="#26303F" stroke-width="1.8"/>
+                        <rect x="16" y="16" width="83" height="22" rx="6" fill="#161B22" stroke="#19D3F3" stroke-opacity="0.45"/>
+                        <circle cx="27" cy="27" r="3" fill="#22C55E"/>
+                        <circle cx="37" cy="27" r="3" fill="#19D3F3"/>
+                        <rect x="68" y="25" width="22" height="4" rx="2" fill="#26303F"/>
+
+                        <rect x="16" y="45" width="83" height="22" rx="6" fill="#161B22" stroke="#26303F"/>
+                        <circle cx="27" cy="56" r="3" fill="#22C55E"/>
+                        <circle cx="37" cy="56" r="3" fill="#22C55E"/>
+                        <rect x="68" y="54" width="22" height="4" rx="2" fill="#26303F"/>
+
+                        <rect x="16" y="74" width="83" height="22" rx="6" fill="#161B22" stroke="#26303F"/>
+                        <circle cx="27" cy="85" r="3" fill="#19D3F3"/>
+                        <circle cx="37" cy="85" r="3" fill="#22C55E"/>
+                        <rect x="68" y="83" width="22" height="4" rx="2" fill="#26303F"/>
+
+                        <rect x="16" y="103" width="83" height="18" rx="5" fill="#11161E"/>
+                        <text x="57" y="115" text-anchor="middle" fill="#64748B" font-size="8" font-weight="bold" font-family="sans-serif">AT SERVER</text>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- نوار فیلتر دسته‌بندی‌ها -->
+            <div class="cat-scroll" role="tablist">
+                <button type="button" class="cat-pill active" data-cat="all" onclick="filterCategory('all')">همه سرویس‌ها</button>
+                <button type="button" class="cat-pill" data-cat="Dns ultra" onclick="filterCategory('Dns ultra')">Dns ultra</button>
+                <button type="button" class="cat-pill" data-cat="WireGuard" onclick="filterCategory('WireGuard')">WireGuard</button>
+                <button type="button" class="cat-pill" data-cat="HOST" onclick="filterCategory('HOST')">HOST</button>
+                <button type="button" class="cat-pill" data-cat="2000" onclick="filterCategory('2000')">2000</button>
+            </div>
+
+            <!-- وضعیت زنده شبکه (۱۴ کشور) -->
+            <div class="sec-head">
+                <h2 class="sec-title">وضعیت زنده شبکه (۱۴ کشور)</h2>
+                <span style="font-size:12px; font-weight:800; color:var(--green);">آپتایم 99.9%</span>
+            </div>
+
+            <div class="network-cards-row">
+                <div class="net-card" onclick="openCountryModal()">
+                    <div class="net-card-top">
+                        <span class="net-card-title">آلمان • فرانکفورت</span>
+                        <span id="net-ping-eu" class="net-card-ping">18ms</span>
+                    </div>
+                    <div class="net-card-sub">Dns ultra و WireGuard</div>
+                </div>
+
+                <div class="net-card" onclick="openCountryModal()">
+                    <div class="net-card-top">
+                        <span class="net-card-title">ترکیه • امارات • اروپا</span>
+                        <span id="net-ping-me" class="net-card-ping">24ms</span>
+                    </div>
+                    <div class="net-card-sub">سرویس 2000 و میزبانی HOST</div>
+                </div>
+            </div>
+
+            <!-- محصولات ویژه AT server -->
+            <div class="sec-head">
+                <h2 class="sec-title">محصولات ویژه AT server</h2>
+                <button type="button" class="sec-link" onclick="openCountryModal()">همه ۱۴ کشور</button>
+            </div>
+
+            <div id="featured-products-list" class="products-stack"></div>
+
+        </section>
+
+        <!-- =================================================== -->
+        <!-- ۲. نمای جزئیات پلن و خرید (Configuration & Checkout) -->
+        <!-- =================================================== -->
+        <section id="view-buy" class="view-panel">
+            <div class="sec-head">
+                <h2 class="sec-title">جزئیات پلن و خرید</h2>
+                <button type="button" class="btn-dark" style="padding:6px 12px; font-size:12px;" onclick="switchView('store')">بازگشت</button>
+            </div>
+
+            <!-- انتخابگر ۲×۲ سرویس‌ها -->
+            <div class="config-card">
+                <div style="font-size:12.5px; color:var(--text-secondary); margin-bottom:10px; font-weight:700;">انتخاب نوع سرویس:</div>
+                <div id="service-selector-2x2" class="grid-2x2"></div>
+
+                <!-- کارت خلاصه سرویس انتخاب‌شده -->
+                <div style="background:var(--bg-card-inner); border:1px solid var(--border-main); border-radius:16px; padding:14px; margin-top:14px;">
+                    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+                        <div>
+                            <span style="font-size:11px; color:var(--cyan); font-weight:700;">پوشش ۱۴ کشور گیمینگ</span>
+                            <h3 id="cfg-srv-title" style="font-size:19px; font-weight:900; direction:ltr; text-align:right;">Dns ultra</h3>
+                        </div>
+                        <span id="cfg-srv-ping" class="ping-tag">14ms</span>
+                    </div>
+                    <p id="cfg-srv-desc" style="font-size:12px; color:var(--text-secondary); margin-top:6px;"></p>
+
+                    <div class="summary-stats-3">
+                        <div>
+                            <span class="stat-lbl">تعرفه هر گیگ</span>
+                            <span id="cfg-srv-rate" class="stat-val" style="color:var(--cyan);">۱۰,۰۰۰ تومان</span>
+                        </div>
+                        <div>
+                            <span class="stat-lbl">آپتایم</span>
+                            <span class="stat-val" style="color:var(--green);">99.9%</span>
+                        </div>
+                        <div>
+                            <span class="stat-lbl">تحویل</span>
+                            <span class="stat-val">آنی</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- انتخاب لوکیشن از ۱۴ کشور -->
+            <div class="config-card">
+                <div class="slider-header">
+                    <span>انتخاب لوکیشن سرور (۱۴ کشور)</span>
+                    <span id="cfg-country-ping-badge" class="ping-tag">18ms</span>
+                </div>
+                <button type="button" class="country-trigger" onclick="openCountryModal()">
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <span id="cfg-country-flag" style="font-size:20px;">🇩🇪</span>
+                        <div>
+                            <div id="cfg-country-name" style="font-size:13.5px; font-weight:800;">آلمان (فرانکفورت - Gaming Pro)</div>
+                            <div style="font-size:11px; color:var(--text-secondary);">برای تغییر کشور کلیک کنید</div>
+                        </div>
+                    </div>
+                    <span style="color:var(--cyan); font-size:12px; font-weight:800;">تغییر کشور ←</span>
+                </button>
+            </div>
+
+            <!-- انتخاب حجم (۵ تا ۱۰۰۰ گیگابایت) و زمان (۱ تا ۹۰ روز) -->
+            <div class="config-card">
+                <!-- حجم -->
+                <div style="margin-bottom:20px;">
+                    <div class="slider-header">
+                        <span>حجم ترافیک (۵ تا ۱۰۰۰ گیگابایت)</span>
+                        <span id="cfg-vol-label" style="color:var(--cyan);">۵۰ گیگابایت</span>
+                    </div>
+                    <div class="slider-row">
+                        <input type="range" id="vol-slider" min="5" max="1000" step="5" value="50" oninput="updateVolume(this.value)">
+                        <input type="number" id="vol-number" class="num-input" min="5" max="1000" value="50" onchange="updateVolume(this.value)">
+                    </div>
+                    <div class="quick-pills" id="vol-pills">
+                        <button type="button" class="q-pill" data-v="5" onclick="updateVolume(5)">۵ گیگ</button>
+                        <button type="button" class="q-pill" data-v="20" onclick="updateVolume(20)">۲۰ گیگ</button>
+                        <button type="button" class="q-pill active" data-v="50" onclick="updateVolume(50)">۵۰ گیگ</button>
+                        <button type="button" class="q-pill" data-v="100" onclick="updateVolume(100)">۱۰۰ گیگ</button>
+                        <button type="button" class="q-pill" data-v="250" onclick="updateVolume(250)">۲۵۰ گیگ</button>
+                        <button type="button" class="q-pill" data-v="500" onclick="updateVolume(500)">۵۰۰ گیگ</button>
+                        <button type="button" class="q-pill" data-v="1000" onclick="updateVolume(1000)">۱۰۰۰ گیگ</button>
+                    </div>
+                </div>
+
+                <!-- مدت زمان -->
+                <div>
+                    <div class="slider-header">
+                        <span>مدت زمان اشتراک (۱ تا ۹۰ روز)</span>
+                        <span id="cfg-days-label" style="color:var(--green);">۳۰ روزه</span>
+                    </div>
+                    <div class="slider-row">
+                        <input type="range" id="days-slider" min="1" max="90" step="1" value="30" oninput="updateDays(this.value)">
+                        <input type="number" id="days-number" class="num-input" min="1" max="90" value="30" onchange="updateDays(this.value)">
+                    </div>
+                    <div class="quick-pills" id="days-pills">
+                        <button type="button" class="q-pill" data-d="1" onclick="updateDays(1)">۱ روزه</button>
+                        <button type="button" class="q-pill" data-d="7" onclick="updateDays(7)">۷ روزه</button>
+                        <button type="button" class="q-pill" data-d="15" onclick="updateDays(15)">۱۵ روزه</button>
+                        <button type="button" class="q-pill active" data-d="30" onclick="updateDays(30)">۳۰ روزه</button>
+                        <button type="button" class="q-pill" data-d="60" onclick="updateDays(60)">۶۰ روزه</button>
+                        <button type="button" class="q-pill" data-d="90" onclick="updateDays(90)">۹۰ روزه</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- بخش تکمیل خرید و پرداخت -->
+            <div class="config-card">
+                <h3 style="font-size:15px; font-weight:800; margin-bottom:12px;">اطلاعات تحویل و روش پرداخت</h3>
+
+                <div style="margin-bottom:12px;">
+                    <label style="display:block; font-size:12px; color:var(--text-secondary); margin-bottom:6px;" for="checkout-customer">نام یا آیدی تلگرام / شماره موبایل:</label>
+                    <input type="text" id="checkout-customer" class="text-input" placeholder="مثلاً: @AT_Gamer یا 09123456789">
+                </div>
+
+                <!-- کد تخفیف -->
+                <div style="margin-bottom:14px;">
+                    <label style="display:block; font-size:12px; color:var(--text-secondary); margin-bottom:6px;" for="checkout-promo">کد تخفیف (کد نمونه: AT10 برای ۱۰٪ تخفیف):</label>
+                    <div style="display:flex; gap:8px;">
+                        <input type="text" id="checkout-promo" class="text-input" placeholder="AT10" dir="ltr">
+                        <button type="button" class="btn-dark" onclick="applyPromoCode()">اعمال کد</button>
+                    </div>
+                </div>
+
+                <!-- روش‌های پرداخت -->
+                <div style="margin-bottom:14px;">
+                    <div style="font-size:12px; color:var(--text-secondary); margin-bottom:8px;">انتخاب روش پرداخت:</div>
+
+                    <div class="pay-method-card active" data-pm="wallet" onclick="selectPayMethod('wallet')">
+                        <div>
+                            <div style="font-size:13px; font-weight:800;">پرداخت از کیف پول</div>
+                            <div style="font-size:11px; color:var(--text-secondary);">موجودی فعلی: <strong id="checkout-wallet-bal" style="color:var(--cyan);">۵۰۰,۰۰۰ تومان</strong></div>
+                        </div>
+                        <span class="green-pill">آنی</span>
+                    </div>
+
+                    <!-- هشدار کمبود موجودی + شارژ سریع ۱ کلیکی -->
+                    <div id="insufficient-wallet-alert" style="display:none; background:var(--amber-bg); border:1px solid rgba(245,158,11,0.4); border-radius:12px; padding:10px 12px; margin-bottom:8px;">
+                        <div style="font-size:12px; color:var(--amber); font-weight:800; margin-bottom:6px;">
+                            موجودی کیف پول <span id="wallet-shortfall-text">۰ تومان</span> کم دارد.
+                        </div>
+                        <button type="button" class="btn-cyan" style="padding:7px 13px; font-size:11.5px;" onclick="oneClickTopupShortfall()">
+                            شارژ سریع کیف پول
+                        </button>
+                    </div>
+
+                    <div class="pay-method-card" data-pm="gateway" onclick="selectPayMethod('gateway')">
+                        <div>
+                            <div style="font-size:13px; font-weight:800;">درگاه پرداخت آنلاین (شتاب)</div>
+                            <div style="font-size:11px; color:var(--text-secondary);">پرداخت مستقیم بانکی و تحویل فوری</div>
+                        </div>
+                        <span class="ping-tag">آنلاین</span>
+                    </div>
+
+                    <div class="pay-method-card" data-pm="card" onclick="selectPayMethod('card')">
+                        <div>
+                            <div style="font-size:13px; font-weight:800;">کارت به کارت (ثبت فیش واریزی)</div>
+                            <div style="font-size:11px; color:var(--text-secondary);">صدور رسید در انتظار تایید برای مدیریت</div>
+                        </div>
+                        <span style="padding:3px 9px; border-radius:999px; background:var(--amber-bg); color:var(--amber); font-size:11px; font-weight:800;">بررسی ادمین</span>
+                    </div>
+
+                    <!-- کادر شماره کارت و کد پیگیری -->
+                    <div id="card-to-card-fields" style="display:none; background:var(--bg-card-inner); border:1px solid var(--border-light); border-radius:12px; padding:12px; margin-top:6px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-size:12px;">
+                            <span style="color:var(--text-secondary);">شماره کارت AT server:</span>
+                            <button type="button" class="tag-btn cyan" onclick="copyToClipboard('6037-9975-9012-4488', 'شماره کارت کپی شد')" dir="ltr">6037-9975-9012-4488</button>
+                        </div>
+                        <input type="text" id="card-tracking-input" class="text-input" placeholder="شماره پیگیری یا ۴ رقم آخر کارت واریزی">
+                    </div>
+                </div>
+
+                <!-- محاسبه پویای فاکتور -->
+                <div style="background:var(--bg-card-inner); border:1px solid var(--border-main); border-radius:14px; padding:12px 14px; margin-bottom:14px;">
+                    <div class="calc-line">
+                        <span style="color:var(--text-secondary);">فرمول محاسبه:</span>
+                        <strong id="calc-formula-text" style="font-size:12px;">۵۰ گیگ × ۱۰,۰۰۰ تومان</strong>
+                    </div>
+                    <div class="calc-line">
+                        <span style="color:var(--text-secondary);">مدت و لوکیشن:</span>
+                        <span id="calc-meta-text" style="font-size:12px;">۳۰ روزه • آلمان</span>
+                    </div>
+                    <div id="calc-discount-line" class="calc-line" style="display:none; color:var(--green);">
+                        <span>تخفیف AT10 (۱۰٪):</span>
+                        <span id="calc-discount-val">-۵۰,۰۰۰ تومان</span>
+                    </div>
+                    <div class="calc-total">
+                        <span>مبلغ قابل پرداخت:</span>
+                        <span id="calc-final-price" style="color:var(--cyan);">۵۰۰,۰۰۰ تومان</span>
+                    </div>
+                </div>
+
+                <div style="display:grid; grid-template-columns: 1.4fr 1fr; gap:10px;">
+                    <button type="button" class="btn-cyan" onclick="submitDirectPurchase()">
+                        پرداخت و فعال‌سازی آنی
+                    </button>
+                    <button type="button" class="btn-dark" onclick="addCurrentPlanToCart()">
+                        افزودن به سبد خرید
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================== -->
+        <!-- ۳. نمای اشتراک‌های فعال من (مطابق فریم 00:09 ویدیو)  -->
+        <!-- =================================================== -->
+        <section id="view-subs" class="view-panel">
+            <div class="sec-head">
+                <h2 class="sec-title">اشتراک‌های فعال من</h2>
+                <span id="subs-active-count" class="green-pill">۱ سرویس فعال</span>
+            </div>
+
+            <div id="my-subscriptions-list"></div>
+
+            <div class="sec-head" style="margin-top:22px;">
+                <h2 class="sec-title">تاریخچه سفارش‌ها</h2>
+                <button type="button" class="sec-link" onclick="switchView('wallet')">مدیریت رسیدها</button>
+            </div>
+
+            <div id="order-history-list"></div>
+        </section>
+
+        <!-- =================================================== -->
+        <!-- ۴. نمای کیف پول و مدیریت رسیدها (Wallet & Admin)    -->
+        <!-- =================================================== -->
+        <section id="view-wallet" class="view-panel">
+            <!-- کارت کیف پول -->
+            <div class="wallet-card-hero">
+                <span class="green-pill">کیف پول AT server</span>
+                <div id="wallet-main-balance" class="wallet-big-num">۵۰۰,۰۰۰ تومان</div>
+
+                <div style="font-size:12px; color:var(--text-secondary); margin-bottom:8px;">شارژ سریع موجودی:</div>
+                <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:8px; margin-bottom:10px;">
+                    <button type="button" class="btn-dark" onclick="quickTopupAmount(100000)">+ ۱۰۰,۰۰۰ تومان</button>
+                    <button type="button" class="btn-dark" onclick="quickTopupAmount(250000)">+ ۲۵۰,۰۰۰ تومان</button>
+                    <button type="button" class="btn-dark" onclick="quickTopupAmount(500000)">+ ۵۰۰,۰۰۰ تومان</button>
+                    <button type="button" class="btn-dark" onclick="quickTopupAmount(1000000)">+ ۱,۰۰۰,۰۰۰ تومان</button>
+                </div>
+
+                <div style="display:flex; gap:8px;">
+                    <input type="number" id="custom-topup-input" class="text-input" min="10000" step="10000" placeholder="مبلغ دلخواه به تومان (مثلاً 300000)">
+                    <button type="button" class="btn-cyan" style="white-space:nowrap;" onclick="customTopupWallet()">شارژ کیف پول</button>
+                </div>
+            </div>
+
+            <!-- تراکنش‌های اخیر کیف پول -->
+            <div class="config-card">
+                <div class="sec-head">
+                    <h3 style="font-size:15px; font-weight:800;">تراکنش‌های اخیر کیف پول</h3>
+                    <span id="tx-count-lbl" style="font-size:11.5px; color:var(--cyan);">۱ تراکنش</span>
+                </div>
+                <div id="wallet-transactions-list"></div>
+            </div>
+
+            <!-- پنل مدیریت رسیدها -->
+            <div class="sec-head" style="margin-top:20px;">
+                <h2 class="sec-title">مدیریت رسیدها و سفارش‌ها</h2>
+                <button type="button" class="tag-btn cyan" onclick="exportReceiptsJson()">خروجی JSON</button>
+            </div>
+
+            <div class="config-card" style="padding:14px;">
+                <input type="text" id="admin-receipt-search" class="text-input" style="margin-bottom:10px;" placeholder="جستجو با کد رسید (#AT-...)، نام سرویس یا خریدار..." oninput="renderAdminReceipts()">
+                <div class="cat-scroll" style="margin-bottom:0;">
+                    <button type="button" class="cat-pill active" data-rf="all" onclick="setReceiptStatusFilter('all')">همه رسیدها</button>
+                    <button type="button" class="cat-pill" data-rf="paid" onclick="setReceiptStatusFilter('paid')">پرداخت موفق</button>
+                    <button type="button" class="cat-pill" data-rf="pending" onclick="setReceiptStatusFilter('pending')">در انتظار تایید</button>
+                    <button type="button" class="cat-pill" data-rf="cancelled" onclick="setReceiptStatusFilter('cancelled')">لغو شده</button>
+                </div>
+            </div>
+
+            <div id="admin-receipts-list"></div>
+        </section>
+
+    </main>
+
+    <!-- ==================== مودال انتخاب لوکیشن سرور (۱۴ کشور - مطابق فریم 00:17 ویدیو) ==================== -->
+    <div id="country-modal" class="overlay-backdrop" onclick="if(event.target===this) closeOverlay('country-modal')">
+        <div class="modal-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <div>
+                    <h3 style="font-size:16px; font-weight:900;">انتخاب لوکیشن سرور (۱۴ کشور)</h3>
+                    <span style="font-size:11.5px; color:var(--text-secondary);">کمترین پینگ بر اساس موقعیت اینترنت شما</span>
+                </div>
+                <button type="button" class="icon-btn" onclick="closeOverlay('country-modal')" aria-label="بستن">✕</button>
+            </div>
+
+            <input type="text" id="country-search-input" class="text-input" style="margin-bottom:12px;" placeholder="جستجوی کشور یا شهر (مثلاً: آلمان، ترکیه، امارات)..." oninput="renderCountryModalList()">
+
+            <div id="country-modal-list"></div>
+        </div>
+    </div>
+
+    <!-- ==================== مودال نمایش کد QR ==================== -->
+    <div id="qr-modal" class="overlay-backdrop" onclick="if(event.target===this) closeOverlay('qr-modal')">
+        <div class="modal-card" style="text-align:center;">
+            <h3 id="qr-title" style="font-size:16px; font-weight:900; margin-bottom:6px;">کد QR اتصال سریع</h3>
+            <p style="font-size:12px; color:var(--text-secondary); margin-bottom:14px;">کد زیر را در اپلیکیشن کلاینت خود اسکن کنید</p>
+            <div id="qr-svg-box" style="background:#fff; padding:14px; border-radius:16px; display:inline-block; margin-bottom:12px;"></div>
+            <div id="qr-raw-text" style="background:var(--bg-card-inner); border:1px solid var(--border-main); border-radius:10px; padding:10px; font-size:11px; color:var(--cyan); word-break:break-all; direction:ltr; margin-bottom:14px;"></div>
+            <div style="display:flex; gap:8px; justify-content:center;">
+                <button type="button" class="btn-cyan" onclick="copyToClipboard(activeQrText, 'لینک کانفیگ کپی شد')">کپی کانفیگ</button>
+                <button type="button" class="btn-dark" onclick="closeOverlay('qr-modal')">بستن</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== کشوی سبد خرید ==================== -->
+    <div id="cart-modal" class="overlay-backdrop" onclick="if(event.target===this) closeOverlay('cart-modal')">
+        <div class="modal-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+                <h3 style="font-size:16px; font-weight:900;">سبد خرید AT server</h3>
+                <button type="button" class="icon-btn" onclick="closeOverlay('cart-modal')">✕</button>
+            </div>
+
+            <div id="cart-items-container" style="margin-bottom:14px;"></div>
+
+            <div style="display:flex; gap:8px; margin-bottom:14px;">
+                <input type="text" id="cart-promo-input" class="text-input" placeholder="کد تخفیف (AT10)" dir="ltr">
+                <button type="button" class="btn-dark" onclick="applyCartPromo()">اعمال</button>
+            </div>
+
+            <div style="background:var(--bg-card-inner); border:1px solid var(--border-main); border-radius:14px; padding:12px; margin-bottom:14px;">
+                <div class="calc-line">
+                    <span style="color:var(--text-secondary);">جمع کل سبد:</span>
+                    <strong id="cart-subtotal-val">۰ تومان</strong>
+                </div>
+                <div id="cart-disc-row" class="calc-line" style="display:none; color:var(--green);">
+                    <span>تخفیف AT10 (۱۰٪):</span>
+                    <span id="cart-disc-val">۰ تومان</span>
+                </div>
+                <div class="calc-total">
+                    <span>مبلغ نهایی:</span>
+                    <span id="cart-total-val" style="color:var(--cyan);">۰ تومان</span>
+                </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                <button type="button" class="btn-cyan" onclick="checkoutCart('wallet')">پرداخت با کیف پول</button>
+                <button type="button" class="btn-dark" onclick="checkoutCart('gateway')">درگاه آنلاین</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== مودال رسید رسمی و چاپ ==================== -->
+    <div id="invoice-modal" class="overlay-backdrop" onclick="if(event.target===this) closeOverlay('invoice-modal')">
+        <div class="modal-card">
+            <div id="printable-receipt-area"></div>
+            <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:14px;">
+                <button type="button" class="btn-cyan" onclick="window.print()">چاپ رسید</button>
+                <button type="button" class="btn-dark" onclick="closeOverlay('invoice-modal')">بستن</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* ==================== داده‌های ثابت محصولات و ۱۴ کشور ==================== */
+        const SERVICES = [
+            {
+                id: 'dns-ultra',
+                name: 'Dns ultra',
+                rate: 10000,
+                ping: 14,
+                desc: 'سرویس DNS اختصاصی الترا برای کاهش پینگ و رفع تحریم بازی‌های آنلاین با پورت ۱۰ گیگابیت'
+            },
+            {
+                id: 'wireguard',
+                name: 'WireGuard',
+                rate: 8000,
+                ping: 16,
+                desc: 'تونل پرسرعت وایرگارد ویژه گیمینگ و کاهش پکت‌لاس با مسیریابی مستقیم'
+            },
+            {
+                id: 'host',
+                name: 'HOST',
+                rate: 7000,
+                ping: 18,
+                desc: 'میزبانی پرسرعت و ضد DDoS مخصوص گیم سرور و کلن‌ها با پورت ۱۰ گیگابیت'
+            },
+            {
+                id: '2000',
+                name: '2000',
+                rate: 6500,
+                ping: 21,
+                desc: 'سرویس اقتصادی و پایدار 2000 مناسب کنسول و موبایل بدون افت سرعت'
+            }
+        ];
+
+        const COUNTRIES = [
+            { id: 'de', name: 'آلمان', note: 'فرانکفورت - Gaming Pro', ping: 18, flag: '🇩🇪' },
+            { id: 'ae', name: 'امارات', note: 'دبی - پینگ پایین خاورمیانه', ping: 24, flag: '🇦🇪' },
+            { id: 'tr', name: 'ترکیه', note: 'استانبول - مناسب Valorant', ping: 21, flag: '🇹🇷' },
+            { id: 'cn', name: 'چین', note: 'هنگ‌کنگ / شانگهای', ping: 48, flag: '🇨🇳' },
+            { id: 'gb', name: 'انگلیس', note: 'لندن - مسیر مستقیم', ping: 25, flag: '🇬🇧' },
+            { id: 'sa', name: 'عربستان', note: 'ریاض - سرورهای خاورمیانه', ping: 28, flag: '🇸🇦' },
+            { id: 'us', name: 'آمریکا', note: 'نیویورک / ویرجینیا', ping: 65, flag: '🇺🇸' },
+            { id: 'jp', name: 'ژاپن', note: 'توکیو - سرورهای آسیا', ping: 72, flag: '🇯🇵' },
+            { id: 'om', name: 'عمان', note: 'مسقط - مسیر فیبر نوری', ping: 26, flag: '🇴🇲' },
+            { id: 'se', name: 'سوئد', note: 'استکهلم - اسکاندیناوی', ping: 27, flag: '🇸🇪' },
+            { id: 'ca', name: 'کانادا', note: 'تورنتو - آمریکای شمالی', ping: 68, flag: '🇨🇦' },
+            { id: 'no', name: 'نروژ', note: 'اسلو - نوردیک', ping: 29, flag: '🇳🇴' },
+            { id: 'dk', name: 'دانمارک', note: 'کپنهاگ - اروپای شمالی', ping: 24, flag: '🇩🇰' },
+            { id: 'br', name: 'برزیل', note: 'سائوپائولو - آمریکای جنوبی', ping: 95, flag: '🇧🇷' }
+        ];
+
+        const STORAGE_KEY = 'at_server_v3_state';
+
+        function defaultData() {
+            return {
+                wallet: 500000,
+                transactions: [
+                    { id: 'TX-4101', type: 'in', title: 'شارژ اولیه کیف پول AT server', amount: 500000, date: '۱۴۰۵/۰۹/۱۵ • ۱۰:۲۰' }
+                ],
+                subscriptions: [
+                    {
+                        id: 'SUB-101',
+                        serviceName: 'Dns ultra + WireGuard',
+                        countryName: 'آلمان',
+                        volume: 50,
+                        daysLeft: 18,
+                        ping: 16,
+                        devices: '۲ از ۲',
+                        ip: '45.14.x.82',
+                        config: 'wg://AT-server-Ultra@45.14.88.82:51820?country=DE&vol=50GB#AT_server_Ultra'
+                    }
+                ],
+                receipts: [
+                    {
+                        id: 'AT-7401',
+                        customer: '@AT_Gamer',
+                        serviceName: 'Dns ultra',
+                        countryName: 'آلمان',
+                        volume: 50,
+                        days: 30,
+                        amount: 500000,
+                        paymentMethod: 'کیف پول',
+                        status: 'paid',
+                        date: '۱۵ آذر ۱۴۰۵ • ۳۰ روزه',
+                        note: 'تحویل آنی انجام شد'
+                    },
+                    {
+                        id: 'AT-7402',
+                        customer: '09123456789',
+                        serviceName: 'WireGuard',
+                        countryName: 'ترکیه',
+                        volume: 20,
+                        days: 30,
+                        amount: 160000,
+                        paymentMethod: 'کارت به کارت (کد: 8841)',
+                        status: 'pending',
+                        date: '۱۶ آذر ۱۴۰۵ • ۳۰ روزه',
+                        note: 'در انتظار بررسی فیش واریزی'
+                    }
+                ],
+                cart: [
+                    {
+                        cartId: 'C-1',
+                        serviceId: 'wireguard',
+                        serviceName: 'WireGuard',
+                        rate: 8000,
+                        countryId: 'de',
+                        countryName: 'آلمان',
+                        volume: 20,
+                        days: 30
+                    }
+                ]
+            };
+        }
+
+        let state = loadState();
+        let activeCat = 'all';
+        let activeReceiptFilter = 'all';
+        let activeQrText = '';
+        let cartPromoActive = false;
+
+        let planCfg = {
+            serviceId: 'dns-ultra',
+            countryId: 'de',
+            volume: 50,
+            days: 30,
+            payMethod: 'wallet',
+            promoActive: false
+        };
+
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                return saved ? JSON.parse(saved) : defaultData();
+            } catch (e) {
+                return defaultData();
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {}
+            updateTopBar();
+        }
+
+        function fmtToman(val) {
+            return Number(val || 0).toLocaleString('fa-IR') + ' تومان';
+        }
+
+        function nowFa() {
+            const d = new Date();
+            const h = String(d.getHours()).padStart(2, '0');
+            const m = String(d.getMinutes()).padStart(2, '0');
+            return `امروز • ${h}:${m}`;
+        }
+
+        function toast(msg) {
+            const box = document.getElementById('toast-box');
+            const el = document.createElement('div');
+            el.className = 'toast-item';
+            el.textContent = msg;
+            box.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                setTimeout(() => el.remove(), 220);
+            }, 2600);
+        }
+
+        function copyToClipboard(text, message) {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(() => toast(message || 'کپی شد')).catch(() => legacyCopy(text, message));
+            } else {
+                legacyCopy(text, message);
+            }
+        }
+
+        function legacyCopy(text, message) {
+            const t = document.createElement('textarea');
+            t.value = text;
+            document.body.appendChild(t);
+            t.select();
+            document.execCommand('copy');
+            document.body.removeChild(t);
+            toast(message || 'کپی شد');
+        }
+
+        function switchView(view) {
+            document.querySelectorAll('.view-panel').forEach(p => p.classList.remove('active'));
+            const el = document.getElementById('view-' + view);
+            if (el) el.classList.add('active');
+
+            document.querySelectorAll('[data-tab]').forEach(b => {
+                b.classList.toggle('active', b.dataset.tab === view);
+            });
+            document.getElementById('hdr-wallet-btn').classList.toggle('active', view === 'wallet');
+
+            if (view === 'buy') renderBuyConfig();
+            if (view === 'subs') renderSubsAndHistory();
+            if (view === 'wallet') renderWalletAndAdmin();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function updateTopBar() {
+            document.getElementById('header-wallet-val').textContent = Number(state.wallet).toLocaleString('fa-IR') + ' ت';
+            document.getElementById('cart-count-badge').textContent = state.cart.length;
+        }
+
+        /* ==================== ۱. فروشگاه ==================== */
+        function filterCategory(cat) {
+            activeCat = cat;
+            document.querySelectorAll('[data-cat]').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.cat === cat);
+            });
+            renderStoreProducts();
+        }
+
+        function renderStoreProducts() {
+            const list = activeCat === 'all' ? SERVICES : SERVICES.filter(s => s.name === activeCat);
+            document.getElementById('featured-products-list').innerHTML = list.map(s => `
+                <article class="prod-card">
+                    <div class="prod-card-top">
+                        <h3 class="prod-title">${s.name}</h3>
+                        <span class="ping-tag">${s.ping}ms</span>
+                    </div>
+                    <p class="prod-desc">${s.desc}</p>
+                    <div class="prod-divider"></div>
+                    <div class="prod-bottom">
+                        <div class="prod-price-box">
+                            <span class="prod-price">${fmtToman(s.rate)}</span>
+                            <span class="prod-unit">هر گیگابایت • ۵ تا ۱۰۰۰ گیگ</span>
+                        </div>
+                        <div class="prod-actions">
+                            <button type="button" class="btn-dark" style="padding:9px 12px;" onclick="quickAddServiceToCart('${s.id}')">+ سبد</button>
+                            <button type="button" class="btn-cyan" onclick="goConfigureService('${s.id}')">انتخاب پلن</button>
+                        </div>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        function goConfigureService(serviceId) {
+            planCfg.serviceId = serviceId;
+            switchView('buy');
+        }
+
+        function quickAddServiceToCart(serviceId) {
+            const srv = SERVICES.find(s => s.id === serviceId) || SERVICES[0];
+            const cnt = COUNTRIES.find(c => c.id === planCfg.countryId) || COUNTRIES[0];
+            state.cart.push({
+                cartId: 'C-' + Date.now(),
+                serviceId: srv.id,
+                serviceName: srv.name,
+                rate: srv.rate,
+                countryId: cnt.id,
+                countryName: cnt.name,
+                volume: 20,
+                days: 30
+            });
+            saveState();
+            toast(`${srv.name} (۲۰ گیگ - ${cnt.name}) به سبد خرید اضافه شد.`);
+        }
+
+        /* ==================== ۲. پیکربندی پلن و خرید ==================== */
+        function renderBuyConfig() {
+            const srv = SERVICES.find(s => s.id === planCfg.serviceId) || SERVICES[0];
+            const cnt = COUNTRIES.find(c => c.id === planCfg.countryId) || COUNTRIES[0];
+
+            // شبکه ۲×۲ سرویس‌ها
+            document.getElementById('service-selector-2x2').innerHTML = SERVICES.map(item => `
+                <button type="button" class="service-tile ${item.id === srv.id ? 'active' : ''}" onclick="selectPlanService('${item.id}')">
+                    <span class="service-tile-name">${item.name}</span>
+                    <span class="service-tile-rate">${Number(item.rate).toLocaleString('fa-IR')} ت / گیگ</span>
+                </button>
+            `).join('');
+
+            document.getElementById('cfg-srv-title').textContent = srv.name;
+            document.getElementById('cfg-srv-ping').textContent = srv.ping + 'ms';
+            document.getElementById('cfg-srv-desc').textContent = srv.desc;
+            document.getElementById('cfg-srv-rate').textContent = fmtToman(srv.rate);
+
+            document.getElementById('cfg-country-flag').textContent = cnt.flag;
+            document.getElementById('cfg-country-name').textContent = `${cnt.name} (${cnt.note})`;
+            document.getElementById('cfg-country-ping-badge').textContent = cnt.ping + 'ms';
+
+            recalcCheckoutPrice();
+        }
+
+        function selectPlanService(id) {
+            planCfg.serviceId = id;
+            renderBuyConfig();
+        }
+
+        function updateVolume(val) {
+            let v = parseInt(val, 10);
+            if (isNaN(v)) v = 5;
+            v = Math.max(5, Math.min(1000, v));
+            planCfg.volume = v;
+            document.getElementById('vol-slider').value = v;
+            document.getElementById('vol-number').value = v;
+            document.getElementById('cfg-vol-label').textContent = v.toLocaleString('fa-IR') + ' گیگابایت';
+            document.querySelectorAll('#vol-pills .q-pill').forEach(p => {
+                p.classList.toggle('active', parseInt(p.dataset.v, 10) === v);
+            });
+            recalcCheckoutPrice();
+        }
+
+        function updateDays(val) {
+            let d = parseInt(val, 10);
+            if (isNaN(d)) d = 1;
+            d = Math.max(1, Math.min(90, d));
+            planCfg.days = d;
+            document.getElementById('days-slider').value = d;
+            document.getElementById('days-number').value = d;
+            document.getElementById('cfg-days-label').textContent = d.toLocaleString('fa-IR') + ' روزه';
+            document.querySelectorAll('#days-pills .q-pill').forEach(p => {
+                p.classList.toggle('active', parseInt(p.dataset.d, 10) === d);
+            });
+            recalcCheckoutPrice();
+        }
+
+        function selectPayMethod(method) {
+            planCfg.payMethod = method;
+            document.querySelectorAll('[data-pm]').forEach(el => {
+                el.classList.toggle('active', el.dataset.pm === method);
+            });
+            document.getElementById('card-to-card-fields').style.display = method === 'card' ? 'block' : 'none';
+            recalcCheckoutPrice();
+        }
+
+        function applyPromoCode() {
+            const val = (document.getElementById('checkout-promo').value || '').trim().toUpperCase();
+            if (val === 'AT10') {
+                planCfg.promoActive = true;
+                toast('کد تخفیف AT10 (۱۰٪) اعمال شد.');
+            } else {
+                planCfg.promoActive = false;
+                toast('کد تخفیف معتبر نیست. از AT10 استفاده کنید.');
+            }
+            recalcCheckoutPrice();
+        }
+
+        function getPlanAmounts() {
+            const srv = SERVICES.find(s => s.id === planCfg.serviceId) || SERVICES[0];
+            const cnt = COUNTRIES.find(c => c.id === planCfg.countryId) || COUNTRIES[0];
+            const base = srv.rate * planCfg.volume;
+            const discount = planCfg.promoActive ? Math.round(base * 0.1) : 0;
+            const total = Math.max(0, base - discount);
+            return { srv, cnt, base, discount, total };
+        }
+
+        function recalcCheckoutPrice() {
+            const { srv, cnt, discount, total } = getPlanAmounts();
+            document.getElementById('calc-formula-text').textContent =
+                `${planCfg.volume.toLocaleString('fa-IR')} گیگ × ${Number(srv.rate).toLocaleString('fa-IR')} تومان`;
+            document.getElementById('calc-meta-text').textContent =
+                `${planCfg.days.toLocaleString('fa-IR')} روزه • ${cnt.name}`;
+
+            const discLine = document.getElementById('calc-discount-line');
+            if (discount > 0) {
+                discLine.style.display = 'flex';
+                document.getElementById('calc-discount-val').textContent = '-' + fmtToman(discount);
+            } else {
+                discLine.style.display = 'none';
+            }
+
+            document.getElementById('calc-final-price').textContent = fmtToman(total);
+            document.getElementById('checkout-wallet-bal').textContent = fmtToman(state.wallet);
+
+            const alertBox = document.getElementById('insufficient-wallet-alert');
+            if (planCfg.payMethod === 'wallet' && state.wallet < total) {
+                alertBox.style.display = 'block';
+                document.getElementById('wallet-shortfall-text').textContent = fmtToman(total - state.wallet);
+            } else {
+                alertBox.style.display = 'none';
+            }
+        }
+
+        function oneClickTopupShortfall() {
+            const { total } = getPlanAmounts();
+            const diff = Math.max(10000, total - state.wallet);
+            state.wallet += diff;
+            state.transactions.unshift({
+                id: 'TX-' + Math.floor(1000 + Math.random() * 9000),
+                type: 'in',
+                title: 'شارژ سریع مابه‌تفاوت خرید',
+                amount: diff,
+                date: nowFa()
+            });
+            saveState();
+            recalcCheckoutPrice();
+            toast(`مبلغ ${fmtToman(diff)} به کیف پول اضافه شد.`);
+        }
+
+        function addCurrentPlanToCart() {
+            const { srv, cnt } = getPlanAmounts();
+            state.cart.push({
+                cartId: 'C-' + Date.now(),
+                serviceId: srv.id,
+                serviceName: srv.name,
+                rate: srv.rate,
+                countryId: cnt.id,
+                countryName: cnt.name,
+                volume: planCfg.volume,
+                days: planCfg.days
+            });
+            saveState();
+            toast('پلن انتخابی به سبد خرید اضافه شد.');
+        }
+
+        function submitDirectPurchase() {
+            const { srv, cnt, total } = getPlanAmounts();
+            const customer = (document.getElementById('checkout-customer').value || '').trim() || 'کاربر AT server';
+
+            if (planCfg.payMethod === 'wallet' && state.wallet < total) {
+                toast('موجودی کیف پول کافی نیست! روی دکمه شارژ سریع کلیک کنید.');
+                return;
+            }
+
+            let payLabel = 'درگاه پرداخت آنلاین';
+            let status = 'paid';
+
+            if (planCfg.payMethod === 'wallet') {
+                state.wallet -= total;
+                state.transactions.unshift({
+                    id: 'TX-' + Math.floor(1000 + Math.random() * 9000),
+                    type: 'out',
+                    title: `خرید ${srv.name} (${planCfg.volume} گیگ - ${cnt.name})`,
+                    amount: total,
+                    date: nowFa()
+                });
+                payLabel = 'کیف پول';
+            } else if (planCfg.payMethod === 'card') {
+                const track = (document.getElementById('card-tracking-input').value || '').trim() || 'ثبت‌نشده';
+                payLabel = `کارت به کارت (کد: ${track})`;
+                status = 'pending';
+            }
+
+            const receiptId = 'AT-' + Math.floor(1000 + Math.random() * 9000);
+            const receipt = {
+                id: receiptId,
+                customer,
+                serviceName: srv.name,
+                countryName: cnt.name,
+                volume: planCfg.volume,
+                days: planCfg.days,
+                amount: total,
+                paymentMethod: payLabel,
+                status,
+                date: `${nowFa()} • ${planCfg.days} روزه`,
+                note: status === 'paid' ? 'فعال‌سازی آنی انجام شد' : 'در انتظار تایید فیش توسط مدیریت'
+            };
+
+            state.receipts.unshift(receipt);
+
+            if (status === 'paid') {
+                activateSubFromReceipt(receipt);
+                toast(`سرویس ${srv.name} با موفقیت فعال شد! (${receiptId})`);
+            } else {
+                toast(`رسید ${receiptId} ثبت شد و در انتظار تایید مدیریت قرار گرفت.`);
+            }
+
+            saveState();
+            switchView('subs');
+        }
+
+        function activateSubFromReceipt(rec) {
+            const oct = Math.floor(11 + Math.random() * 220);
+            const ip = `45.14.x.${oct}`;
+            const realIp = `45.14.${Math.floor(10 + Math.random() * 90)}.${oct}`;
+            state.subscriptions.unshift({
+                id: 'SUB-' + Math.floor(100 + Math.random() * 900),
+                serviceName: rec.serviceName,
+                countryName: rec.countryName,
+                volume: rec.volume,
+                daysLeft: rec.days,
+                ping: 15,
+                devices: '۱ از ۲',
+                ip,
+                config: `wg://AT-server-${rec.serviceName}@${realIp}:51820?country=${encodeURIComponent(rec.countryName)}&vol=${rec.volume}GB#AT_${rec.id}`
+            });
+        }
+
+        /* ==================== ۳. اشتراک‌های من و تاریخچه سفارش‌ها ==================== */
+        function renderSubsAndHistory() {
+            document.getElementById('subs-active-count').textContent =
+                state.subscriptions.length.toLocaleString('fa-IR') + ' سرویس فعال';
+
+            document.getElementById('my-subscriptions-list').innerHTML = state.subscriptions.map((sub, i) => `
+                <div class="sub-card">
+                    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+                        <div>
+                            <span style="font-size:11.5px; color:var(--green); font-weight:800;">فعال • ${sub.daysLeft.toLocaleString('fa-IR')} روز باقی‌مانده</span>
+                            <h3 style="font-size:17.5px; font-weight:900; direction:ltr; text-align:right; margin-top:2px;">${sub.serviceName}</h3>
+                            <span style="font-size:11.5px; color:var(--text-secondary);">حجم بسته: ${sub.volume.toLocaleString('fa-IR')} گیگابایت</span>
+                        </div>
+                        <span class="ping-tag" id="sub-ping-${i}">${sub.ping}ms</span>
+                    </div>
+
+                    <div class="sub-info-box">
+                        <div>
+                            <span class="stat-lbl">لوکیشن</span>
+                            <span class="stat-val">${sub.countryName}</span>
+                        </div>
+                        <div>
+                            <span class="stat-lbl">دستگاه‌ها</span>
+                            <span class="stat-val">${sub.devices}</span>
+                        </div>
+                        <div>
+                            <span class="stat-lbl">آی‌پی سرور</span>
+                            <span class="stat-val" style="color:var(--cyan);" dir="ltr">${sub.ip}</span>
+                        </div>
+                    </div>
+
+                    <div class="sub-btn-row">
+                        <button type="button" class="sub-btn-outline cyan-border" onclick="copyToClipboard('${sub.config}', 'کانفیگ در کلیپ‌بورد کپی شد')">
+                            <span>کپی کانفیگ</span>
+                        </button>
+                        <button type="button" class="sub-btn-outline" onclick="openQrModal('${sub.serviceName}', '${sub.config}')">
+                            <span>نمایش کد QR</span>
+                        </button>
+                    </div>
+
+                    <div class="sub-footer-links">
+                        <button type="button" style="color:var(--green);" onclick="retestPing(${i})">⚡ تست پینگ مجدد</button>
+                        <button type="button" style="color:var(--cyan);" onclick="quickRenew(${i})">تمدید سریع</button>
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('order-history-list').innerHTML = state.receipts.map(r => {
+                const isPaid = r.status === 'paid';
+                const statusColor = isPaid ? 'var(--green)' : (r.status === 'pending' ? 'var(--amber)' : 'var(--red)');
+                const statusText = isPaid ? 'پرداخت موفق' : (r.status === 'pending' ? 'در انتظار تایید' : 'لغو شده');
+                return `
+                    <div class="order-hist-card">
+                        <div>
+                            <div style="font-size:13.5px; font-weight:800;">${r.serviceName} (${r.countryName} • ${r.volume} گیگ)</div>
+                            <div style="font-size:11px; color:var(--text-secondary); margin-top:2px;">${r.date}</div>
+                        </div>
+                        <div style="text-align:left;">
+                            <div style="font-size:13.5px; font-weight:900;">${fmtToman(r.amount)}</div>
+                            <div style="font-size:11px; font-weight:800; color:${statusColor};">${statusText}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function retestPing(idx) {
+            const sub = state.subscriptions[idx];
+            if (!sub) return;
+            const badge = document.getElementById('sub-ping-' + idx);
+            if (badge) badge.textContent = '...';
+            setTimeout(() => {
+                sub.ping = 13 + Math.floor(Math.random() * 8);
+                saveState();
+                renderSubsAndHistory();
+                toast(`پینگ جدید ${sub.serviceName}: ${sub.ping}ms`);
+            }, 350);
+        }
+
+        function quickRenew(idx) {
+            const sub = state.subscriptions[idx];
+            if (!sub) return;
+            const cost = 100000;
+            if (state.wallet < cost) {
+                toast('موجودی کیف پول برای تمدید سریع (۱۰۰,۰۰۰ تومان) کافی نیست.');
+                switchView('wallet');
+                return;
+            }
+            state.wallet -= cost;
+            sub.daysLeft += 30;
+            state.transactions.unshift({
+                id: 'TX-' + Math.floor(1000 + Math.random() * 9000),
+                type: 'out',
+                title: `تمدید سریع ۳۰ روزه ${sub.serviceName}`,
+                amount: cost,
+                date: nowFa()
+            });
+            state.receipts.unshift({
+                id: 'AT-' + Math.floor(1000 + Math.random() * 9000),
+                customer: 'تمدید سریع',
+                serviceName: sub.serviceName,
+                countryName: sub.countryName,
+                volume: sub.volume,
+                days: 30,
+                amount: cost,
+                paymentMethod: 'کیف پول',
+                status: 'paid',
+                date: `${nowFa()} • ۳۰ روزه`,
+                note: 'تمدید خودکار از کیف پول'
+            });
+            saveState();
+            renderSubsAndHistory();
+            toast('اشتراک با موفقیت ۳۰ روز تمدید شد.');
+        }
+
+        /* ==================== ۴. کیف پول و مدیریت رسیدها ==================== */
+        function quickTopupAmount(amt) {
+            state.wallet += amt;
+            state.transactions.unshift({
+                id: 'TX-' + Math.floor(1000 + Math.random() * 9000),
+                type: 'in',
+                title: 'شارژ سریع کیف پول',
+                amount: amt,
+                date: nowFa()
+            });
+            saveState();
+            renderWalletAndAdmin();
+            toast(`${fmtToman(amt)} به کیف پول اضافه شد.`);
+        }
+
+        function customTopupWallet() {
+            const val = parseInt(document.getElementById('custom-topup-input').value, 10);
+            if (isNaN(val) || val < 10000) {
+                toast('حداقل مبلغ شارژ ۱۰,۰۰۰ تومان است.');
+                return;
+            }
+            document.getElementById('custom-topup-input').value = '';
+            quickTopupAmount(val);
+        }
+
+        function setReceiptStatusFilter(f) {
+            activeReceiptFilter = f;
+            document.querySelectorAll('[data-rf]').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.rf === f);
+            });
+            renderAdminReceipts();
+        }
+
+        function renderWalletAndAdmin() {
+            document.getElementById('wallet-main-balance').textContent = fmtToman(state.wallet);
+            document.getElementById('tx-count-lbl').textContent = state.transactions.length.toLocaleString('fa-IR') + ' تراکنش';
+
+            document.getElementById('wallet-transactions-list').innerHTML = state.transactions.map(tx => {
+                const isIn = tx.type === 'in';
+                return `
+                    <div class="order-hist-card" style="background:var(--bg-card-inner);">
+                        <div>
+                            <div style="font-size:12.5px; font-weight:800;">${tx.title}</div>
+                            <div style="font-size:11px; color:var(--text-secondary);">${tx.id} • ${tx.date}</div>
+                        </div>
+                        <div style="font-size:13px; font-weight:900; color:${isIn ? 'var(--green)' : 'var(--red)'};" dir="ltr">
+                            ${isIn ? '+' : '-'}${Number(tx.amount).toLocaleString('fa-IR')} ت
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            renderAdminReceipts();
+        }
+
+        function renderAdminReceipts() {
+            const q = (document.getElementById('admin-receipt-search').value || '').trim().toLowerCase();
+            const filtered = state.receipts.filter(r => {
+                const okFilter = activeReceiptFilter === 'all' || r.status === activeReceiptFilter;
+                const okSearch = !q ||
+                    r.id.toLowerCase().includes(q) ||
+                    r.serviceName.toLowerCase().includes(q) ||
+                    r.customer.toLowerCase().includes(q) ||
+                    r.countryName.toLowerCase().includes(q);
+                return okFilter && okSearch;
+            });
+
+            if (!filtered.length) {
+                document.getElementById('admin-receipts-list').innerHTML =
+                    '<div class="config-card"><p style="font-size:12.5px; color:var(--text-secondary);">رسیدی با این مشخصات یافت نشد.</p></div>';
+                return;
+            }
+
+            document.getElementById('admin-receipts-list').innerHTML = filtered.map(r => {
+                const badgeStyle = r.status === 'paid'
+                    ? 'background:var(--green-bg); color:var(--green); border:1px solid var(--green-border);'
+                    : (r.status === 'pending'
+                        ? 'background:var(--amber-bg); color:var(--amber); border:1px solid rgba(245,158,11,0.4);'
+                        : 'background:var(--red-bg); color:var(--red); border:1px solid rgba(239,68,68,0.4);');
+                const statusText = r.status === 'paid' ? 'پرداخت موفق' : (r.status === 'pending' ? 'در انتظار تایید' : 'لغو شده');
+
+                return `
+                    <div class="admin-receipt-card">
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                            <div>
+                                <strong style="color:var(--cyan); font-size:13.5px;" dir="ltr">#${r.id}</strong>
+                                <span style="font-size:11px; color:var(--text-secondary); margin-right:6px;">${r.date}</span>
+                            </div>
+                            <span style="padding:3px 10px; border-radius:999px; font-size:11px; font-weight:800; ${badgeStyle}">${statusText}</span>
+                        </div>
+
+                        <div class="receipt-meta-grid">
+                            <div>
+                                <span class="stat-lbl">سرویس و کشور</span>
+                                <span class="stat-val">${r.serviceName} • ${r.countryName}</span>
+                            </div>
+                            <div>
+                                <span class="stat-lbl">حجم و زمان</span>
+                                <span class="stat-val">${r.volume} گیگ • ${r.days} روز</span>
+                            </div>
+                            <div>
+                                <span class="stat-lbl">خریدار و پرداخت</span>
+                                <span class="stat-val">${r.customer} (${r.paymentMethod})</span>
+                            </div>
+                            <div>
+                                <span class="stat-lbl">مبلغ نهایی</span>
+                                <span class="stat-val" style="color:var(--cyan);">${fmtToman(r.amount)}</span>
+                            </div>
+                        </div>
+
+                        <div style="display:flex; gap:6px; align-items:center;">
+                            <input type="text" class="text-input" style="padding:7px 10px; font-size:11.5px;" value="${r.note || ''}" placeholder="یادداشت مدیریتی..." onchange="saveReceiptNote('${r.id}', this.value)">
+                        </div>
+
+                        <div class="admin-actions-wrap">
+                            ${r.status !== 'paid' ? `<button type="button" class="tag-btn green" onclick="updateReceiptStatus('${r.id}', 'paid')">تایید و فعال‌سازی سرویس</button>` : ''}
+                            ${r.status !== 'pending' && r.status !== 'cancelled' ? `<button type="button" class="tag-btn amber" onclick="updateReceiptStatus('${r.id}', 'pending')">در انتظار تایید</button>` : ''}
+                            ${r.status !== 'cancelled' ? `<button type="button" class="tag-btn red" onclick="updateReceiptStatus('${r.id}', 'cancelled')">لغو و بازگشت وجه به کیف پول</button>` : ''}
+                            <button type="button" class="tag-btn cyan" onclick="openOfficialReceipt('${r.id}')">مشاهده / چاپ رسید</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function saveReceiptNote(id, noteVal) {
+            const r = state.receipts.find(x => x.id === id);
+            if (!r) return;
+            r.note = noteVal.trim();
+            saveState();
+            toast('یادداشت رسید ذخیره شد.');
+        }
+
+        function updateReceiptStatus(id, nextStatus) {
+            const r = state.receipts.find(x => x.id === id);
+            if (!r) return;
+            const prev = r.status;
+            r.status = nextStatus;
+
+            if (nextStatus === 'paid' && prev !== 'paid') {
+                activateSubFromReceipt(r);
+                toast(`رسید #${id} تایید و سرویس فعال شد.`);
+            } else if (nextStatus === 'cancelled' && prev !== 'cancelled') {
+                state.wallet += Number(r.amount || 0);
+                state.transactions.unshift({
+                    id: 'TX-' + Math.floor(1000 + Math.random() * 9000),
+                    type: 'in',
+                    title: `بازگشت وجه رسید #${id}`,
+                    amount: Number(r.amount || 0),
+                    date: nowFa()
+                });
+                toast(`مبلغ ${fmtToman(r.amount)} به کیف پول بازگردانده شد.`);
+            } else {
+                toast(`وضعیت رسید #${id} تغییر کرد.`);
+            }
+
+            saveState();
+            renderAdminReceipts();
+        }
+
+        function exportReceiptsJson() {
+            const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(state.receipts, null, 2));
+            const a = document.createElement('a');
+            a.setAttribute('href', dataStr);
+            a.setAttribute('download', 'AT-server-receipts.json');
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            toast('فایل JSON رسیدها دانلود شد.');
+        }
+
+        function openOfficialReceipt(id) {
+            const r = state.receipts.find(x => x.id === id);
+            if (!r) return;
+            document.getElementById('printable-receipt-area').innerHTML = `
+                <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:12px; border-bottom:1px solid var(--border-light); margin-bottom:12px;">
+                    <div>
+                        <strong style="font-size:18px; color:var(--cyan);" dir="ltr">AT server</strong>
+                        <div style="font-size:11px; color:var(--text-secondary);">رسید رسمی فروشگاه سرور و VPN</div>
+                    </div>
+                    <span class="ping-tag" dir="ltr">#${r.id}</span>
+                </div>
+                <div class="calc-line"><span>خریدار:</span><strong>${r.customer}</strong></div>
+                <div class="calc-line"><span>تاریخ:</span><strong>${r.date}</strong></div>
+                <div class="calc-line"><span>سرویس:</span><strong>${r.serviceName}</strong></div>
+                <div class="calc-line"><span>کشور:</span><strong>${r.countryName}</strong></div>
+                <div class="calc-line"><span>حجم و مدت:</span><strong>${r.volume} گیگ • ${r.days} روز</strong></div>
+                <div class="calc-line"><span>روش پرداخت:</span><strong>${r.paymentMethod}</strong></div>
+                <div class="calc-total"><span>مبلغ کل:</span><span style="color:var(--cyan);">${fmtToman(r.amount)}</span></div>
+            `;
+            document.getElementById('invoice-modal').classList.add('open');
+        }
+
+        /* ==================== مودال انتخاب ۱۴ کشور ==================== */
+        function openCountryModal() {
+            document.getElementById('country-search-input').value = '';
+            renderCountryModalList();
+            document.getElementById('country-modal').classList.add('open');
+        }
+
+        function renderCountryModalList() {
+            const q = (document.getElementById('country-search-input').value || '').trim().toLowerCase();
+            const list = COUNTRIES.filter(c => !q || c.name.includes(q) || c.note.toLowerCase().includes(q));
+
+            document.getElementById('country-modal-list').innerHTML = list.map(c => `
+                <button type="button" class="country-option-row ${c.id === planCfg.countryId ? 'active' : ''}" onclick="chooseCountry('${c.id}')">
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <span style="font-size:22px;">${c.flag}</span>
+                        <div>
+                            <div style="font-size:13.5px; font-weight:800;">${c.name} • <span style="color:var(--text-secondary); font-weight:600;">${c.note}</span></div>
+                            <div style="font-size:11px; color:var(--text-muted);">مسیریابی مستقیم گیمینگ</div>
+                        </div>
+                    </div>
+                    <span class="ping-tag">${c.ping}ms</span>
+                </button>
+            `).join('');
+        }
+
+        function chooseCountry(id) {
+            planCfg.countryId = id;
+            closeOverlay('country-modal');
+            switchView('buy');
+            const c = COUNTRIES.find(x => x.id === id);
+            if (c) toast(`لوکیشن ${c.name} انتخاب شد.`);
+        }
+
+        /* ==================== سبد خرید ==================== */
+        function openCartModal() {
+            renderCartModal();
+            document.getElementById('cart-modal').classList.add('open');
+        }
+
+        function applyCartPromo() {
+            const c = (document.getElementById('cart-promo-input').value || '').trim().toUpperCase();
+            cartPromoActive = (c === 'AT10');
+            toast(cartPromoActive ? 'تخفیف ۱۰٪ روی سبد اعمال شد.' : 'کد تخفیف نامعتبر است.');
+            renderCartModal();
+        }
+
+        function removeCartItem(idx) {
+            state.cart.splice(idx, 1);
+            saveState();
+            renderCartModal();
+        }
+
+        function renderCartModal() {
+            const wrap = document.getElementById('cart-items-container');
+            if (!state.cart.length) {
+                wrap.innerHTML = '<p style="font-size:12.5px; color:var(--text-secondary); text-align:center; padding:14px 0;">سبد خرید خالی است.</p>';
+            } else {
+                wrap.innerHTML = state.cart.map((item, i) => `
+                    <div class="order-hist-card" style="background:var(--bg-card-inner);">
+                        <div>
+                            <div style="font-size:13px; font-weight:800;">${item.serviceName} • ${item.countryName}</div>
+                            <div style="font-size:11px; color:var(--text-secondary);">${item.volume} گیگ • ${item.days} روزه</div>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <strong style="font-size:12.5px; color:var(--cyan);">${fmtToman(item.rate * item.volume)}</strong>
+                            <button type="button" class="tag-btn red" onclick="removeCartItem(${i})">✕</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            const sub = state.cart.reduce((s, it) => s + (it.rate * it.volume), 0);
+            const disc = cartPromoActive ? Math.round(sub * 0.1) : 0;
+            const total = Math.max(0, sub - disc);
+
+            document.getElementById('cart-subtotal-val').textContent = fmtToman(sub);
+            const dRow = document.getElementById('cart-disc-row');
+            if (disc > 0) {
+                dRow.style.display = 'flex';
+                document.getElementById('cart-disc-val').textContent = '-' + fmtToman(disc);
+            } else {
+                dRow.style.display = 'none';
+            }
+            document.getElementById('cart-total-val').textContent = fmtToman(total);
+        }
+
+        function checkoutCart(method) {
+            if (!state.cart.length) {
+                toast('سبد خرید خالی است.');
+                return;
+            }
+            const sub = state.cart.reduce((s, it) => s + (it.rate * it.volume), 0);
+            const disc = cartPromoActive ? Math.round(sub * 0.1) : 0;
+            const total = Math.max(0, sub - disc);
+
+            if (method === 'wallet' && state.wallet < total) {
+                toast('موجودی کیف پول برای تسویه سبد کافی نیست.');
+                return;
+            }
+
+            if (method === 'wallet') {
+                state.wallet -= total;
+                state.transactions.unshift({
+                    id: 'TX-' + Math.floor(1000 + Math.random() * 9000),
+                    type: 'out',
+                    title: `تسویه سبد خرید (${state.cart.length} سرویس)`,
+                    amount: total,
+                    date: nowFa()
+                });
+            }
+
+            state.cart.forEach(item => {
+                const rec = {
+                    id: 'AT-' + Math.floor(1000 + Math.random() * 9000),
+                    customer: 'خرید سبدی',
+                    serviceName: item.serviceName,
+                    countryName: item.countryName,
+                    volume: item.volume,
+                    days: item.days,
+                    amount: item.rate * item.volume,
+                    paymentMethod: method === 'wallet' ? 'کیف پول' : 'درگاه آنلاین',
+                    status: 'paid',
+                    date: `${nowFa()} • ${item.days} روزه`,
+                    note: 'فعال‌سازی از طریق سبد خرید'
+                };
+                state.receipts.unshift(rec);
+                activateSubFromReceipt(rec);
+            });
+
+            state.cart = [];
+            saveState();
+            closeOverlay('cart-modal');
+            switchView('subs');
+            toast('تمام سرویس‌های سبد خرید با موفقیت فعال شدند.');
+        }
+
+        /* ==================== مودال QR کد ==================== */
+        function openQrModal(title, text) {
+            activeQrText = text;
+            document.getElementById('qr-title').textContent = 'کد QR: ' + title;
+            document.getElementById('qr-raw-text').textContent = text;
+
+            let hash = 0;
+            for (let i = 0; i < text.length; i++) {
+                hash = ((hash << 5) - hash) + text.charCodeAt(i);
+                hash |= 0;
+            }
+            const size = 21;
+            const cell = 7;
+            let rects = '';
+            for (let r = 0; r < size; r++) {
+                for (let c = 0; c < size; c++) {
+                    const finder = (r < 7 && c < 7) || (r < 7 && c >= size - 7) || (r >= size - 7 && c < 7);
+                    let on = false;
+                    if (finder) {
+                        const lr = r >= size - 7 ? r - (size - 7) : r;
+                        const lc = c >= size - 7 ? c - (size - 7) : c;
+                        on = (lr === 0 || lr === 6 || lc === 0 || lc === 6 || (lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4));
+                    } else {
+                        on = (((r * 29 + c * 17 + Math.abs(hash)) % 3) === 0);
+                    }
+                    if (on) rects += `<rect x="${c * cell}" y="${r * cell}" width="${cell}" height="${cell}" fill="#0E1117"/>`;
+                }
+            }
+            const px = size * cell;
+            document.getElementById('qr-svg-box').innerHTML = `<svg width="${px}" height="${px}" viewBox="0 0 ${px} ${px}">${rects}</svg>`;
+            document.getElementById('qr-modal').classList.add('open');
+        }
+
+        function closeOverlay(id) {
+            document.getElementById(id).classList.remove('open');
+        }
+
+        /* به‌روزرسانی پینگ زنده هدر و کارت‌های شبکه */
+        setInterval(() => {
+            const p1 = 16 + Math.floor(Math.random() * 4);
+            const p2 = 22 + Math.floor(Math.random() * 5);
+            document.getElementById('header-ping-val').textContent = p1 + 'ms';
+            const eu = document.getElementById('net-ping-eu');
+            const me = document.getElementById('net-ping-me');
+            if (eu) eu.textContent = p1 + 'ms';
+            if (me) me.textContent = p2 + 'ms';
+        }, 3200);
+
+        /* راه‌اندازی اولیه */
+        updateTopBar();
+        renderStoreProducts();
+        renderBuyConfig();
+        renderSubsAndHistory();
+        renderWalletAndAdmin();
+    </script>
+</body>
+</html>
