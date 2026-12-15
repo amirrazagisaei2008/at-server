@@ -29,10 +29,19 @@ function cookie(token, maxAge) { return `${COOKIE}=${token}; Path=/; HttpOnly; S
 function readCookie(request, name) {
   return (request.headers.get('Cookie') || '').split(';').map(x=>x.trim()).find(x=>x.startsWith(name+'='))?.slice(name.length+1) || '';
 }
+function httpError(message, status = 400) {
+  const error = new Error(message);
+  error.status = status;
+  return error;
+}
 async function body(request) {
   const len = Number(request.headers.get('content-length') || 0);
-  if (len > 16000) throw new Error('درخواست بیش از حد بزرگ است.');
-  return await request.json();
+  if (len > 16000) throw httpError('درخواست بیش از حد بزرگ است.', 413);
+  let data;
+  try { data = await request.json(); }
+  catch { throw httpError('بدنهٔ درخواست JSON معتبر نیست.', 400); }
+  if (!data || typeof data !== 'object' || Array.isArray(data)) throw httpError('بدنهٔ درخواست معتبر نیست.', 400);
+  return data;
 }
 function sameOrigin(request) {
   const origin = request.headers.get('Origin');
@@ -52,6 +61,10 @@ async function requireUser(request, env, admin=false) {
   return { user };
 }
 async function cacheDelete(env, key) { try { await env.CACHE?.delete(key); } catch {} }
+async function releaseCoupon(env, code) {
+  if (!code) return;
+  try { await env.DB.prepare('UPDATE coupons SET used_count = MAX(0, used_count - 1) WHERE code=?').bind(code).run(); } catch {}
+}
 function detectImageType(b) {
   if (b.length>=3 && b[0]===0xff && b[1]===0xd8 && b[2]===0xff) return 'image/jpeg';
   if (b.length>=8 && b[0]===0x89 && b[1]===0x50 && b[2]===0x4e && b[3]===0x47 && b[4]===0x0d && b[5]===0x0a && b[6]===0x1a && b[7]===0x0a) return 'image/png';
@@ -179,9 +192,11 @@ export async function onRequest({ request, env }) {
       const subtotal = product.rate * volume;
       let percent = 0;
       if (code) {
-        const coupon = await env.DB.prepare("SELECT percent FROM coupons WHERE code=? AND active=1 AND (expires_at IS NULL OR expires_at > strftime('%Y-%m-%dT%H:%M:%fZ','now')) AND (max_uses IS NULL OR used_count<max_uses)").bind(code).first();
+        const coupon = await env.DB.prepare('SELECT percent FROM coupons WHERE code=?').bind(code).first();
         if (!coupon) return fail('کد تخفیف معتبر یا فعال نیست.');
         percent = coupon.percent;
+        const applied = await env.DB.prepare("UPDATE coupons SET used_count=used_count+1 WHERE code=? AND active=1 AND (expires_at IS NULL OR expires_at > strftime('%Y-%m-%dT%H:%M:%fZ','now')) AND (max_uses IS NULL OR used_count < max_uses)").bind(code).run();
+        if (!applied?.meta?.changes) return fail('کد تخفیف معتبر یا فعال نیست.');
       }
       const discount = Math.floor(subtotal * percent / 100);
       const total = subtotal - discount;
@@ -189,19 +204,25 @@ export async function onRequest({ request, env }) {
       const receiptKey = `receipt:${id}`;
       const uploadedAt = new Date().toISOString();
       const expiresAt = Math.floor(Date.now()/1000) + 7*24*60*60;
-      await env.CACHE.put(receiptKey,receiptBytes,{expirationTtl:7*24*60*60,metadata:{contentType:receiptType,uploadedAt}});
+      try {
+        await env.CACHE.put(receiptKey,receiptBytes,{expirationTtl:7*24*60*60,metadata:{contentType:receiptType,uploadedAt}});
+      } catch (e) {
+        await releaseCoupon(env, code);
+        throw e;
+      }
       try {
         await env.DB.prepare(`INSERT INTO orders(id,user_id,product_id,product_name,rate,country_code,country_name,volume,days,subtotal,discount,total,coupon_code,contact,payment_reference,receipt_key,receipt_uploaded_at,receipt_expires_at)
           VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).bind(id,auth.user.id,product.id,product.name,product.rate,country[0],country[1],volume,days,subtotal,discount,total,code||null,contact,ref,receiptKey,uploadedAt,expiresAt).run();
       } catch (e) {
+        await releaseCoupon(env, code);
         await env.CACHE.delete(receiptKey).catch(()=>{});
         throw e;
       }
-      if (code) await env.DB.prepare('UPDATE coupons SET used_count=used_count+1 WHERE code=?').bind(code).run();
       return json({ order:{ id,total,status:'pending' }, message:'سفارش ثبت شد و پس از بررسی پرداخت توسط مدیریت پیگیری می‌شود.' }, 201);
     }
 
     if (path === '/api/setup/admin' && method === 'POST') {
+      if (!await rateAllowed(request, env, 'setup-admin', 10)) return fail('تلاش‌های زیادی انجام شد. کمی بعد دوباره امتحان کنید.',429);
       if (!env.ADMIN_PASSWORD || env.ADMIN_PASSWORD.length<12) return fail('Secret ADMIN_PASSWORD تنظیم نشده یا باید حداقل ۱۲ نویسه داشته باشد.',404);
       const supplied=(request.headers.get('Authorization')||'').replace(/^Bearer\s+/i,'');
       if (!supplied || await digest(supplied)!==await digest(env.ADMIN_PASSWORD)) return fail('رمز Secret نامعتبر است.',403);
@@ -292,6 +313,7 @@ export async function onRequest({ request, env }) {
     return fail('مسیر API پیدا نشد.',404);
   } catch (e) {
     console.error('API error:', e?.message || e);
+    if (e && Number.isInteger(e.status)) return fail(e.message, e.status);
     return fail('خطای داخلی سرور. گزارش خطا را در Cloudflare بررسی کنید.',500);
   }
 }
