@@ -4,6 +4,8 @@ const COUNTRIES = [
   ['jp','ژاپن'],['om','عمان'],['se','سوئد'],['ca','کانادا'],['no','نروژ'],['dk','دانمارک'],['br','برزیل']
 ];
 const COOKIE = 'at_session';
+const ADMIN_ID = 'admin';
+const ADMIN_EMAIL = 'admin@at-server.invalid';
 
 function json(data, status = 200, headers = {}) {
   return new Response(JSON.stringify(data), { status, headers: { 'content-type':'application/json; charset=utf-8', 'cache-control':'no-store', 'x-content-type-options':'nosniff', ...headers } });
@@ -11,6 +13,17 @@ function json(data, status = 200, headers = {}) {
 function fail(message, status = 400) { return json({ error: message }, status); }
 function randomId(prefix='') { return prefix + crypto.randomUUID(); }
 async function digest(value) { return [...new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(value)))].map(x=>x.toString(16).padStart(2,'0')).join(''); }
+async function hmacHex(key, message) {
+  const cryptoKey = await crypto.subtle.importKey('raw', enc.encode(key), { name:'HMAC', hash:'SHA-256' }, false, ['sign']);
+  const sig = await crypto.subtle.sign('HMAC', cryptoKey, enc.encode(message));
+  return [...new Uint8Array(sig)].map(x=>x.toString(16).padStart(2,'0')).join('');
+}
+function timingSafeEqual(a, b) {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
 async function hashPassword(password, salt = crypto.getRandomValues(new Uint8Array(16))) {
   const key = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits']);
   const bits = await crypto.subtle.deriveBits({ name:'PBKDF2', hash:'SHA-256', salt, iterations:210000 }, key, 256);
@@ -47,12 +60,30 @@ function sameOrigin(request) {
   const origin = request.headers.get('Origin');
   return !origin || origin === new URL(request.url).origin;
 }
-async function userFor(request, env) {
+function adminIdentity() {
+  return { id:ADMIN_ID, email:ADMIN_EMAIL, display_name:'مدیر', telegram:'', role:'admin' };
+}
+async function adminUserFor(request, env) {
+  if (!env.ADMIN_PASSWORD || env.ADMIN_PASSWORD.length < 12) return null;
   const token = readCookie(request, COOKIE);
-  if (!token) return null;
+  if (!token.startsWith('admin.')) return null;
+  const parts = token.split('.');
+  if (parts.length !== 3) return null;
+  const expiresAt = Number(parts[1]);
+  if (!Number.isInteger(expiresAt) || expiresAt <= Math.floor(Date.now()/1000)) return null;
+  const expected = await hmacHex(env.ADMIN_PASSWORD, `admin.${parts[1]}`);
+  if (!timingSafeEqual(parts[2], expected)) return null;
+  return adminIdentity();
+}
+async function userFor(request, env) {
+  const admin = await adminUserFor(request, env);
+  if (admin) return admin;
+  const token = readCookie(request, COOKIE);
+  if (!token || token.startsWith('admin.')) return null;
   const tokenHash = await digest(token);
   const row = await env.DB.prepare(`SELECT u.id,u.email,u.display_name,u.telegram,u.role FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?`).bind(tokenHash, Math.floor(Date.now()/1000)).first();
-  return row || null;
+  if (!row || row.role === 'admin') return null;
+  return row;
 }
 async function requireUser(request, env, admin=false) {
   const user = await userFor(request, env);
@@ -108,27 +139,30 @@ export async function onRequest({ request, env }) {
     if (path === '/api/auth/register' && method === 'POST') {
       if (!await rateAllowed(request, env, 'register', 8)) return fail('تلاش‌های زیادی انجام شد. ۱۵ دقیقه دیگر دوباره تلاش کنید.', 429);
       const b = await body(request);
-      const telegramId = String(b.telegram_id||'').trim().replace(/^@/,'').toLowerCase();
+      const username = String(b.username || b.telegram_id || '').trim().replace(/^@/,'');
       const password = String(b.password||'');
-      if (!/^[a-z0-9_]{5,32}$/.test(telegramId)) return fail('آیدی تلگرام معتبر وارد کنید؛ حداقل ۵ نویسه و فقط حروف انگلیسی، عدد یا زیرخط.');
+      if (!/^[\p{L}\p{N}_\- ]{3,32}$/u.test(username)) return fail('اسم کاربری معتبر وارد کنید؛ ۳ تا ۳۲ نویسه و فقط حروف، عدد، زیرخط، خط تیره یا فاصله.');
       if (password.length < 12 || password.length > 128) return fail('رمز عبور باید حداقل ۱۲ و حداکثر ۱۲۸ نویسه باشد.');
+      const dup = await env.DB.prepare("SELECT 1 AS x FROM users WHERE display_name=? OR telegram=? LIMIT 1").bind(username, '@'+username).first();
+      if (dup) return fail('این اسم کاربری قبلاً ثبت شده است.', 409);
       const id = randomId('usr_');
-      const telegram = '@'+telegramId;
-      const email = `tg-${telegramId}@users.invalid`;
+      const email = `${randomId('u-')}@users.invalid`;
       const passwordHash = await hashPassword(password);
-      try { await env.DB.prepare("INSERT INTO users(id,email,password_hash,display_name,telegram,role) VALUES(?,?,?,?,?,'customer')").bind(id,email,passwordHash,telegram,telegram).run(); }
-      catch { return fail('این آیدی تلگرام قبلاً ثبت شده یا اطلاعات نامعتبر است.', 409); }
-      return await createSession(id, request, env, { id,email,display_name:telegram,telegram,role:'customer' });
+      try { await env.DB.prepare("INSERT INTO users(id,email,password_hash,display_name,telegram,role) VALUES(?,?,?,?,?,'customer')").bind(id,email,passwordHash,username,'').run(); }
+      catch { return fail('این اسم کاربری قبلاً ثبت شده یا اطلاعات نامعتبر است.', 409); }
+      return await createSession(id, request, env, { id,email,display_name:username,telegram:'',role:'customer' });
     }
 
     if (path === '/api/auth/login' && method === 'POST') {
       if (!await rateAllowed(request, env, 'login', 15)) return fail('تلاش‌های زیادی انجام شد. ۱۵ دقیقه دیگر دوباره تلاش کنید.', 429);
       const b = await body(request);
-      const telegramId = String(b.telegram_id||'').trim().replace(/^@/,'').toLowerCase();
+      const username = String(b.username || b.telegram_id || '').trim().replace(/^@/,'');
       const password = String(b.password||'');
-      if (!/^[a-z0-9_]{5,32}$/.test(telegramId)) return fail('آیدی تلگرام معتبر نیست.');
-      const row = await env.DB.prepare("SELECT id,email,password_hash,display_name,telegram,role FROM users WHERE telegram=? AND role='customer'").bind('@'+telegramId).first();
-      if (!row || !await verifyPassword(password, row.password_hash)) return fail('آیدی تلگرام یا رمز عبور اشتباه است.', 401);
+      if (!/^[\p{L}\p{N}_\- ]{3,32}$/u.test(username)) return fail('اسم کاربری یا رمز عبور اشتباه است.', 401);
+      const { results=[] } = await env.DB.prepare("SELECT id,email,password_hash,display_name,telegram,role FROM users WHERE role='customer' AND (display_name=? OR telegram=?) LIMIT 10").bind(username, '@'+username).all();
+      let row = null;
+      for (const candidate of results) { if (await verifyPassword(password, candidate.password_hash)) { row = candidate; break; } }
+      if (!row) return fail('اسم کاربری یا رمز عبور اشتباه است.', 401);
       return await createSession(row.id, request, env, row);
     }
 
@@ -138,9 +172,7 @@ export async function onRequest({ request, env }) {
       const b=await body(request);
       const supplied=String(b.password||'');
       if (!supplied || await digest(supplied)!==await digest(env.ADMIN_PASSWORD)) return fail('رمز مدیر اشتباه است.',401);
-      const admin=await env.DB.prepare("SELECT id,email,display_name,telegram,role FROM users WHERE role='admin' ORDER BY created_at LIMIT 1").first();
-      if (!admin) return fail('حساب مدیر هنوز راه‌اندازی نشده است؛ صفحه‌ی setup-admin را یک‌بار اجرا کنید.',409);
-      return await createSession(admin.id,request,env,admin);
+      return await createAdminSession(env);
     }
 
     if (path === '/api/auth/me' && method === 'GET') {
@@ -177,7 +209,7 @@ export async function onRequest({ request, env }) {
       const productId = String(b.product_id||'');
       const volume = Number(b.volume), days = Number(b.days);
       const country = COUNTRIES.find(x=>x[0]===String(b.country_code||''));
-      const contact = String(auth.user.telegram||'').trim().slice(0,100);
+      const contact = String(auth.user.telegram || auth.user.display_name || '').trim().slice(0,100);
       const ref = String(b.payment_reference||'').trim().slice(0,100);
       const code = String(b.coupon_code||'').trim().toUpperCase().slice(0,32);
       if (!Number.isInteger(volume) || volume<5 || volume>1000 || !Number.isInteger(days) || days<1 || days>90 || !country || !contact) return fail('اطلاعات سفارش معتبر نیست.');
@@ -219,21 +251,6 @@ export async function onRequest({ request, env }) {
         throw e;
       }
       return json({ order:{ id,total,status:'pending' }, message:'سفارش ثبت شد و پس از بررسی پرداخت توسط مدیریت پیگیری می‌شود.' }, 201);
-    }
-
-    if (path === '/api/setup/admin' && method === 'POST') {
-      if (!await rateAllowed(request, env, 'setup-admin', 10)) return fail('تلاش‌های زیادی انجام شد. کمی بعد دوباره امتحان کنید.',429);
-      if (!env.ADMIN_PASSWORD || env.ADMIN_PASSWORD.length<12) return fail('Secret ADMIN_PASSWORD تنظیم نشده یا باید حداقل ۱۲ نویسه داشته باشد.',404);
-      const supplied=(request.headers.get('Authorization')||'').replace(/^Bearer\s+/i,'');
-      if (!supplied || await digest(supplied)!==await digest(env.ADMIN_PASSWORD)) return fail('رمز Secret نامعتبر است.',403);
-      const existing=await env.DB.prepare("SELECT COUNT(*) AS n FROM users WHERE role='admin'").first();
-      if (Number(existing?.n||0)>0) return fail('حساب مدیر قبلاً ساخته شده است.',409);
-      const id=randomId('usr_'), email='admin@at-server.invalid', displayName='مدیر';
-      const randomUnusedPassword=[...crypto.getRandomValues(new Uint8Array(32))].map(x=>x.toString(16).padStart(2,'0')).join('');
-      const passwordHash=await hashPassword(randomUnusedPassword);
-      try { await env.DB.prepare("INSERT INTO users(id,email,password_hash,display_name,telegram,role) VALUES(?,?,?,?,'','admin')").bind(id,email,passwordHash,displayName).run(); }
-      catch { return fail('ساخت حساب مدیر انجام نشد.',409); }
-      return json({ok:true,message:'حساب مدیر ساخته شد. ورود مدیر با Secret در /admin.html انجام می‌شود.'},201);
     }
 
     if (path.startsWith('/api/admin/')) {
@@ -316,6 +333,14 @@ export async function onRequest({ request, env }) {
     if (e && Number.isInteger(e.status)) return fail(e.message, e.status);
     return fail('خطای داخلی سرور. گزارش خطا را در Cloudflare بررسی کنید.',500);
   }
+}
+
+async function createAdminSession(env) {
+  const ttl = Number(env.SESSION_TTL_SECONDS || 604800);
+  const expiresAt = Math.floor(Date.now()/1000) + ttl;
+  const payload = `admin.${expiresAt}`;
+  const token = `${payload}.${await hmacHex(env.ADMIN_PASSWORD, payload)}`;
+  return json({ user:adminIdentity() }, 200, { 'set-cookie':cookie(token, ttl) });
 }
 
 async function createSession(userId, request, env, user) {
