@@ -34,6 +34,7 @@ npm run dev
 npx wrangler d1 execute DB --local --file migrations/0001_initial.sql
 npx wrangler d1 execute DB --local --file migrations/0002_receipts_delivery.sql
 npx wrangler d1 execute DB --local --file migrations/0003_telegram_accounts.sql
+npx wrangler d1 execute DB --local --file migrations/0004_remove_admin_users.sql
 ```
 
 برای احراز هویت مدیر در محلی، فایل `.dev.vars` بساز:
@@ -44,34 +45,34 @@ printf 'ADMIN_PASSWORD=ramzaromadhan123\n' > .dev.vars
 
 `.dev.vars` را commit نکنی.
 
-## ساخت اولین مدیر
+## ورود مدیر
 
-۱. در Cloudflare، Secret به نام `ADMIN_PASSWORD` را با رمزی حداقل ۱۲ نویسه‌ای تنظیم کن.
+هیچ ساخت اولیه‌ای لازم نیست و در دیتابیس هم هیچ کاربر مدیریتی وجود ندارد؛ ورود مدیر فقط با رمز Secret انجام می‌شود:
+
+۱. در Cloudflare، Secret به نام `ADMIN_PASSWORD` را با رمزی حداقل ۱۲ نویسه‌ای تنظیم کن:
+
+```bash
+npx wrangler secret put ADMIN_PASSWORD
+```
+
 ۲. برای محیط تولید، migrationها را روی D1 اعمال کن:
 
 ```bash
 npx wrangler d1 migrations apply DB --remote
 ```
 
-۳. صفحهٔ `https://<your-site>/setup-admin.html` را باز کن و همان رمز `ADMIN_PASSWORD` را وارد کن.
-۴. با همان رمز از `https://<your-site>/admin.html` وارد پنل مدیریت شو.
+۳. صفحهٔ `https://<your-site>/admin.html` را باز کن و همان رمز `ADMIN_PASSWORD` را وارد کن.
 
-در این سیستم نام کاربری جداگانه برای مدیر وجود ندارد؛ رمز مدیر همان Secret است. بعد از ساخت اولین مدیر، صفحهٔ `setup-admin.html` را می‌توانی حذف کنی.
-
-می‌توانی به‌جای صفحهٔ راه‌اندازی، از اسکریپت استفاده کنی:
-
-```bash
-SITE_URL=https://<your-site> ADMIN_PASSWORD='ramzaromadhan123' node scripts/setup-admin.mjs
-```
+در این سیستم نام کاربری جداگانه برای مدیر وجود ندارد؛ رمز مدیر همان Secret است و نشست مدیر با همان رمز امضا می‌شود. هر تغییر در Secret، همهٔ نشست‌های فعال مدیر را بلافاصله باطل می‌کند.
 
 ## ثبت‌نام کاربران
 
 کاربر فقط با دو چیز ثبت‌نام می‌کند:
 
-- آیدی تلگرام (مثلاً `@username`)
+- اسم کاربری دلخواه (۳ تا ۳۲ نویسه؛ حروف، عدد، زیرخط، خط تیره یا فاصله)
 - رمز عبور (۱۲ تا ۱۲۸ نویسه)
 
-ایمیل لازم نیست و در رابط کاربر نمایش داده نمی‌شود. هر کاربر برای ثبت سفارش باید وارد شود؛ اطلاعات تحویل به آیدی تلگرام همان حساب گره خورده و از فرم سفارش جداگانه دریافت نمی‌شود.
+برای ورود بعدی هم همین اسم کاربری و رمز کافی است؛ ایمیل یا آیدی تلگرام لازم نیست. هر کاربر برای ثبت سفارش باید وارد شود؛ اطلاعات تحویل پس از تأیید مدیر در بخش «سفارش‌های من» همان حساب نمایش داده می‌شود.
 
 ## deploy
 
@@ -90,6 +91,6 @@ npm run deploy
 ## نکات مهم
 
 - `ADMIN_PASSWORD` را حذف نکنی؛ برای ورود روزانهٔ مدیر لازم است.
-- هر تغییر در Secret، برای ورود مدیر بلافاصله اعمال می‌شود.
+- هر تغییر در Secret، همهٔ نشست‌های فعال مدیر را بلافاصله باطل می‌کند.
 - رسیدها در KV با انقضای ۷ روز ذخیره می‌شوند و پس از آن از API مدیریت قابل دریافت نیستند.
 - اگر تغییر یک محصول را در پنل اعمال کنی، کش محصولات عمومی هم باطل می‌شود.
