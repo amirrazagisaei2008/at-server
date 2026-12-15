@@ -1,0 +1,14 @@
+{
+  "name": "at-server-cloudflare",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AT server storefront with Cloudflare Pages Functions, D1 and KV",
+  "scripts": {
+    "dev": "wrangler pages dev public",
+    "deploy": "wrangler pages deploy public",
+    "check": "node --check functions/api/[[path]].js"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

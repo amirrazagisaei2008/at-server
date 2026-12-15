@@ -1,0 +1,17 @@
+name = "at-server-store"
+pages_build_output_dir = "./public"
+compatibility_date = "2026-12-15"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "at-server1"
+database_id = "41f83d30-6a60-4a33-a2f4-a91425ef16f0"
+migrations_dir = "migrations"
+
+[[kv_namespaces]]
+binding = "CACHE"
+id = "42b3915256344ec082acbe5f99eca4b1"
+
+[vars]
+SITE_NAME = "AT server"
+SESSION_TTL_SECONDS = "604800"
