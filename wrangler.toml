@@ -1,6 +1,12 @@
 name = "at-server-store"
-pages_build_output_dir = "./public"
+main = "src/index.js"
 compatibility_date = "2026-12-15"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+html_handling = "auto-trailing-slash"
 
 [[d1_databases]]
 binding = "DB"
