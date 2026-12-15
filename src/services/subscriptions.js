@@ -74,7 +74,6 @@ export async function renewSubscription(ctx, id, { quantity = 1 } = {}) {
     items: [
       {
         product_id: sub.product_id,
-        country_id: (await firstCountryForProduct(ctx, sub.product_id)) || 1,
         volume: sub.volume_gb,
         duration_days: sub.duration_days,
         quantity
@@ -93,16 +92,6 @@ export async function renewSubscription(ctx, id, { quantity = 1 } = {}) {
   });
 
   return { order, unit_price: unitPrice, subscription_id: sub.id };
-}
-
-async function firstCountryForProduct(ctx, productId) {
-  const row = await ctx.db.get(
-    `SELECT country_id FROM product_countries WHERE product_id = ? LIMIT 1`,
-    [productId]
-  );
-  if (row) return row.country_id;
-  const any = await ctx.db.get(`SELECT id FROM countries WHERE active = 1 ORDER BY id LIMIT 1`);
-  return any ? any.id : null;
 }
 
 /** Admin: create / update a delivered subscription (manual provisioning). */

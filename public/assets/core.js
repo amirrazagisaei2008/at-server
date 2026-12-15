@@ -7,11 +7,10 @@ export const state = {
   isAdmin: false,
   wallet: 0,
   settings: null,
-  catalog: { categories: [], countries: [], products: [], featured: [] },
+  catalog: { categories: [], products: [], featured: [] },
   cart: { items: [], subtotal: 0, count: 0 },
   plan: {
     productId: null,
-    countryId: null,
     volume: 50,
     days: 30,
     payMethod: 'wallet',
@@ -323,7 +322,6 @@ export async function loadCatalog() {
     const data = await api('/api/store/homepage');
     state.catalog = {
       categories: data.categories || [],
-      countries: data.countries || [],
       products: data.products || [],
       featured: data.featured || []
     };

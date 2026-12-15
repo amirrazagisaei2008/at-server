@@ -21,7 +21,6 @@ export function registerCartRoutes(router) {
     const body = await readBody(ctx.req);
     const cart = await addToCart(ctx, {
       product_id: body.product_id,
-      country_id: body.country_id,
       volume: body.volume,
       duration_days: body.duration_days,
       quantity: body.quantity

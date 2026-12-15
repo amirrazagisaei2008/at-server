@@ -6,7 +6,7 @@
   var csrf = null;
   var me = null;
   var current = 'dashboard';
-  var cache = { products: [], categories: [], countries: [], users: [] };
+  var cache = { products: [], categories: [], users: [] };
 
   /* ---------------- helpers ---------------- */
   function $(id) { return document.getElementById(id); }
@@ -297,7 +297,7 @@
       }).join('');
 
       var subs = (d.subscriptions || []).map(function (s) {
-        return '<div class="list-row"><div><b>' + esc(s.product_name) + '</b><br><small>' + esc(s.country_name) + ' • ' + s.volume_gb + ' گیگ • ' + s.duration_days + ' روز</small></div>' + statusBadge(s.status === 'active' ? 'active' : s.status) + '</div>';
+        return '<div class="list-row"><div><b>' + esc(s.product_name) + '</b><br><small>' + s.volume_gb + ' گیگ • ' + s.duration_days + ' روز</small></div>' + statusBadge(s.status === 'active' ? 'active' : s.status) + '</div>';
       }).join('');
 
       openModal(
@@ -313,7 +313,7 @@
         '</div>' +
         '<div class="table-wrap mt-10"><table class="data-table"><thead><tr><th>کالا</th><th>حجم</th><th>مدت</th><th>مبلغ</th></tr></thead><tbody>' +
         o.items.map(function (i) {
-          return '<tr><td>' + esc(i.product_name) + (i.country_name ? ' • ' + esc(i.country_name) : '') + '</td><td>' + i.volume_gb + ' گیگ</td><td>' + i.duration_days + ' روز</td><td>' + toman(i.line_total) + '</td></tr>';
+          return '<tr><td>' + esc(i.product_name) + '</td><td>' + i.volume_gb + ' گیگ</td><td>' + i.duration_days + ' روز</td><td>' + toman(i.line_total) + '</td></tr>';
         }).join('') + '</tbody></table></div>' +
         (o.reject_reason ? '<div class="notice danger mt-10">دلیل: ' + esc(o.reject_reason) + '</div>' : '') +
         (receiptHtml ? '<h3 class="mt-16">رسیدهای این سفارش</h3>' + receiptHtml : '') +
@@ -474,8 +474,6 @@
       cache.products = d.products;
       var cat = await api('/api/admin/categories');
       cache.categories = cat.categories;
-      var ctry = await api('/api/admin/countries');
-      cache.countries = ctry.countries;
       paintProducts();
     } catch (e) {
       $('adm-panel').innerHTML = '<div class="notice danger">' + esc(e.message) + '</div>';
@@ -484,7 +482,7 @@
 
   function paintProducts() {
     $('adm-panel').innerHTML =
-      '<div class="row-between wrap"><div><h2>مدیریت محصولات</h2><div class="sub">قیمت هر گیگابایت، محدوده حجم و مدت، کشورها و وضعیت</div></div>' +
+      '<div class="row-between wrap"><div><h2>مدیریت محصولات</h2><div class="sub">قیمت هر گیگابایت، محدوده حجم و مدت و وضعیت</div></div>' +
       '<button type="button" class="btn-cyan" onclick="admProductForm(null)">+ محصول جدید</button></div>' +
       '<div class="table-wrap"><table class="data-table"><thead><tr>' +
       '<th>نام</th><th>دسته</th><th>هر گیگ</th><th>حجم</th><th>مدت</th><th>وضعیت</th><th>ترتیب</th><th>عملیات</th>' +
@@ -512,11 +510,6 @@
     var catOpts = cache.categories.map(function (c) {
       return '<option value="' + c.id + '"' + (p && p.category_id === c.id ? ' selected' : '') + '>' + esc(c.name_fa) + '</option>';
     }).join('');
-    var countryChips = cache.countries.map(function (c) {
-      var on = p ? (!p.country_ids || p.country_ids.length === 0 || p.country_ids.indexOf(c.id) >= 0) : true;
-      return '<span class="chip' + (on ? ' on' : '') + '" data-cid="' + c.id + '" onclick="this.classList.toggle(\'on\')">' + esc(c.flag || '') + ' ' + esc(c.name_fa) + '</span>';
-    }).join('');
-
     openModal(
       '<h3>' + (p ? 'ویرایش محصول' : 'محصول جدید') + '</h3>' +
       '<div class="grid-2">' +
@@ -545,7 +538,6 @@
       '<div class="field"><label>توضیحات</label><textarea class="text-input" id="pf-desc">' + esc(p ? p.description : '') + '</textarea></div>' +
       '<div class="field"><label>تصویر محصول (اختیاری — PNG/JPEG/WebP تا ۱.۵MB)</label><input type="file" id="pf-image" class="text-input" style="padding:8px;" accept="image/png,image/jpeg,image/webp"></div>' +
       (p && p.image ? '<div class="mb-8"><img src="' + esc(p.image) + '" style="max-height:70px;border-radius:10px;border:1px solid var(--border-main);"></div>' : '') +
-      '<div class="field"><label>کشورهای قابل انتخاب</label><div class="row wrap" style="gap:6px;" id="pf-countries">' + countryChips + '</div></div>' +
       '<div class="row" style="gap:8px; justify-content:flex-end;">' +
         '<button type="button" class="btn-dark" onclick="admCloseModal()">انصراف</button>' +
         '<button type="button" class="btn-cyan" id="pf-save" onclick="admSaveProduct(' + (p ? p.id : 'null') + ')">ذخیره</button>' +
@@ -556,10 +548,6 @@
   window.admSaveProduct = async function (id) {
     busy('pf-save', true, 'در حال ذخیره…');
     try {
-      var countryIds = Array.prototype.map.call(
-        document.querySelectorAll('#pf-countries .chip.on'),
-        function (c) { return Number(c.dataset.cid); }
-      );
       var body = {
         name_fa: $('pf-name').value,
         slug: $('pf-slug').value,
@@ -576,8 +564,7 @@
         delivery_type: $('pf-delivery').value,
         is_featured: $('pf-featured').value === '1',
         active: $('pf-active').value === '1',
-        description: $('pf-desc').value,
-        country_ids: countryIds
+        description: $('pf-desc').value
       };
       var file = $('pf-image').files[0];
       if (file) body.image = await readImageFile(file);
@@ -671,68 +658,6 @@
     catch (e) { toast(e.message, 'err'); }
   };
 
-  /* ---------------- countries ---------------- */
-  panels.countries = async function () {
-    try {
-      var d = await api('/api/admin/countries');
-      cache.countries = d.countries;
-      $('adm-panel').innerHTML =
-        '<div class="row-between wrap"><div><h2>مدیریت کشورها و لوکیشن‌ها</h2><div class="sub">۱۴ کشور پیش‌فرض — قابل افزودن و ویرایش</div></div>' +
-        '<button type="button" class="btn-cyan" onclick="admCountryForm(null)">+ کشور جدید</button></div>' +
-        '<div class="table-wrap"><table class="data-table"><thead><tr><th>پرچم</th><th>نام</th><th>توضیح</th><th>ترتیب</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody>' +
-        cache.countries.map(function (c) {
-          return '<tr><td style="font-size:20px;">' + esc(c.flag || '🏳️') + '</td><td><b>' + esc(c.name_fa) + '</b><br><small dir="ltr">' + esc(c.slug) + '</small></td>' +
-            '<td><small>' + esc(c.note) + '</small></td><td>' + c.sort_order + '</td>' +
-            '<td>' + (c.active ? '<span class="badge badge-green">فعال</span>' : '<span class="badge badge-red">غیرفعال</span>') + '</td>' +
-            '<td><div class="row" style="gap:6px;"><button type="button" class="tag-btn cyan" onclick="admCountryForm(' + c.id + ')">ویرایش</button>' +
-            '<button type="button" class="tag-btn red" onclick="admDeleteCountry(' + c.id + ')">حذف</button></div></td></tr>';
-        }).join('') + '</tbody></table></div>';
-    } catch (e) { toast(e.message, 'err'); }
-  };
-
-  window.admCountryForm = function (id) {
-    var c = id ? cache.countries.find(function (x) { return x.id === id; }) : null;
-    openModal(
-      '<h3>' + (c ? 'ویرایش کشور' : 'کشور جدید') + '</h3>' +
-      '<div class="grid-2">' +
-        '<div class="field"><label>نام فارسی *</label><input type="text" class="text-input" id="kf-name" value="' + esc(c ? c.name_fa : '') + '"></div>' +
-        '<div class="field"><label>اسلاگ *</label><input type="text" class="text-input" dir="ltr" id="kf-slug" value="' + esc(c ? c.slug : '') + '"></div>' +
-        '<div class="field"><label>نام انگلیسی</label><input type="text" class="text-input" dir="ltr" id="kf-en" value="' + esc(c ? c.name_en : '') + '"></div>' +
-        '<div class="field"><label>پرچم (ایموجی)</label><input type="text" class="text-input" id="kf-flag" value="' + esc(c ? c.flag : '') + '"></div>' +
-        '<div class="field"><label>توضیح / شهر</label><input type="text" class="text-input" id="kf-note" value="' + esc(c ? c.note : '') + '"></div>' +
-        '<div class="field"><label>ترتیب</label><input type="number" class="text-input" id="kf-sort" value="' + (c ? c.sort_order : 0) + '"></div>' +
-      '</div>' +
-      '<div class="field"><label>فعال</label><select class="select-input" id="kf-active">' + opt('1','فعال',c && c.active ? '1':'0') + opt('0','غیرفعال',c && c.active ? '1':'0') + '</select></div>' +
-      '<div class="row" style="gap:8px; justify-content:flex-end;">' +
-        '<button type="button" class="btn-dark" onclick="admCloseModal()">انصراف</button>' +
-        '<button type="button" class="btn-cyan" id="kf-save" onclick="admSaveCountry(' + (c ? c.id : 'null') + ')">ذخیره</button>' +
-      '</div>'
-    );
-  };
-
-  window.admSaveCountry = async function (id) {
-    busy('kf-save', true, '…');
-    try {
-      var body = {
-        name_fa: $('kf-name').value, slug: $('kf-slug').value, name_en: $('kf-en').value,
-        flag: $('kf-flag').value, note: $('kf-note').value,
-        sort_order: Number($('kf-sort').value), active: $('kf-active').value === '1'
-      };
-      if (id) await api('/api/admin/countries/' + id, { method: 'PATCH', body: body });
-      else await api('/api/admin/countries', { method: 'POST', body: body });
-      toast('ذخیره شد.'); admCloseModal(); panels.countries();
-    } catch (e) { toast(e.message, 'err'); } finally { busy('kf-save', false); }
-  };
-
-  window.admDeleteCountry = async function (id) {
-    if (!confirm('این کشور حذف (یا غیرفعال) شود؟')) return;
-    try {
-      var d = await api('/api/admin/countries/' + id, { method: 'DELETE' });
-      toast(d.deactivated ? d.reason : 'حذف شد.');
-      panels.countries();
-    } catch (e) { toast(e.message, 'err'); }
-  };
-
   /* ---------------- subscriptions ---------------- */
   var subState = { status: '', q: '' };
   panels.subscriptions = async function () {
@@ -765,7 +690,7 @@
           return '<tr>' +
             '<td>' + s.id + '</td>' +
             '<td><small>' + esc(s.user_email) + '</small></td>' +
-            '<td><b>' + esc(s.product_name) + '</b><br><small>' + esc(s.country_name || '') + '</small></td>' +
+            '<td><b>' + esc(s.product_name) + '</b></td>' +
             '<td>' + s.volume_gb + ' گیگ / ' + s.duration_days + ' روز</td>' +
             '<td><small>' + faDate(s.start_at) + '<br>تا ' + faDate(s.end_at) + '</small></td>' +
             '<td><span class="badge ' + (s.status === 'active' ? 'badge-green' : s.status === 'expired' ? 'badge-red' : 'badge-amber') + '">' + esc(s.status) + '</span></td>' +
@@ -793,7 +718,6 @@
         (s ? '' : '<div class="field"><label>کاربر *</label><select class="select-input" id="sf-user">' + userOpts + '</select></div>') +
         '<div class="grid-2">' +
           '<div class="field"><label>نام سرویس *</label><input type="text" class="text-input" id="sf-name" value="' + esc(s ? s.product_name : '') + '"></div>' +
-          '<div class="field"><label>کشور</label><input type="text" class="text-input" id="sf-country" value="' + esc(s ? s.country_name : '') + '"></div>' +
           '<div class="field"><label>حجم (گیگ)</label><input type="number" class="text-input" id="sf-vol" value="' + (s ? s.volume_gb : 50) + '"></div>' +
           '<div class="field"><label>مدت (روز)</label><input type="number" class="text-input" id="sf-days" value="' + (s ? s.duration_days : 30) + '"></div>' +
           '<div class="field"><label>وضعیت</label><select class="select-input" id="sf-status">' +
@@ -816,7 +740,6 @@
     try {
       var body = {
         product_name: $('sf-name').value,
-        country_name: $('sf-country').value,
         volume_gb: Number($('sf-vol').value),
         duration_days: Number($('sf-days').value),
         status: $('sf-status').value,

@@ -2,7 +2,7 @@
 
 import { ok, readBody } from '../lib/http.js';
 import { notFound, badRequest } from '../lib/errors.js';
-import { getHomepage, getCategories, getCountries, getProducts, getProductBySlug } from '../lib/catalog.js';
+import { getHomepage, getCategories, getProducts, getProductBySlug } from '../lib/catalog.js';
 import { quotePlan } from '../services/pricing.js';
 import { getSettings, publicSettings } from '../lib/settings.js';
 
@@ -16,17 +16,12 @@ export function registerStoreRoutes(router) {
   }, { public: true });
 
   router.get('/api/store/categories', async (ctx) => ok({ categories: await getCategories(ctx) }), { public: true });
-  router.get('/api/store/countries', async (ctx) => ok({ countries: await getCountries(ctx) }), { public: true });
   router.get('/api/store/products', async (ctx) => ok({ products: await getProducts(ctx) }), { public: true });
 
   router.get('/api/store/products/:slug', async (ctx) => {
     const product = await getProductBySlug(ctx, ctx.params.slug);
     if (!product) throw notFound('محصول یافت نشد.');
-    const countries = await getCountries(ctx);
-    const allowed = Array.isArray(product.country_ids) && product.country_ids.length
-      ? countries.filter((c) => product.country_ids.includes(c.id))
-      : countries;
-    return ok({ product: { ...product, countries: allowed } });
+    return ok({ product });
   }, { public: true });
 
   /** Live price preview — same maths as checkout, so the client can never drift. */
@@ -34,7 +29,6 @@ export function registerStoreRoutes(router) {
     const body = await readBody(ctx.req);
     const q = await quotePlan(ctx, {
       product_id: body.product_id,
-      country_id: body.country_id,
       volume: body.volume,
       duration_days: body.duration_days,
       quantity: body.quantity || 1
@@ -42,7 +36,6 @@ export function registerStoreRoutes(router) {
     return ok({
       product_id: q.product.id,
       product_name: q.product.name_fa,
-      country: { id: q.country.id, name: q.country.name_fa, flag: q.country.flag, note: q.country.note },
       volume: Number(body.volume),
       duration_days: Number(body.duration_days),
       rate_per_gb: q.product.rate_per_gb,

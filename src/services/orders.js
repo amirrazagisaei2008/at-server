@@ -65,7 +65,6 @@ export async function createOrder(ctx, { items, payment_method, discount_code = 
   for (const raw of items) {
     const q = await quotePlan(ctx, {
       product_id: raw.product_id,
-      country_id: raw.country_id,
       volume: raw.volume,
       duration_days: raw.duration_days,
       quantity: raw.quantity || 1
@@ -143,9 +142,9 @@ export async function createOrder(ctx, { items, payment_method, discount_code = 
         [
           orderId,
           q.product.id,
-          q.country.id,
+          null,
           q.product.name_fa,
-          q.country.name_fa,
+          '',
           q.volume,
           q.duration_days,
           q.quantity,
@@ -489,7 +488,6 @@ export async function checkoutCart(ctx, { discount_code = '', contact = '', cust
   const order = await createOrder(ctx, {
     items: cart.items.map((i) => ({
       product_id: i.product_id,
-      country_id: i.country_id,
       volume: i.volume_gb,
       duration_days: i.duration_days,
       quantity: i.quantity
