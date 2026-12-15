@@ -1,13 +1,16 @@
 // Cryptography + session helpers.
 //
-// * Passwords  : PBKDF2-SHA256 (150k iterations, per-user random salt) — WebCrypto only.
+// * Passwords  : PBKDF2-SHA256 (100k iterations — Cloudflare Workers WebCrypto
+//               rejects counts above 100000; per-user random salt) — WebCrypto only.
+//               Stored hashes carry their own iteration count, so raising the
+//               constant later only affects newly written hashes.
 // * Sessions   : opaque 32-byte token; DB stores sha256(token). Cookie is HttpOnly+Secure+SameSite.
 // * CSRF       : double-submit token issued at login, required on every mutating request.
 // * Uploads    : magic-byte validation for images, hard size cap, data-URL encoding.
 
 import { badRequest, forbidden, unauthorized } from './errors.js';
 
-const PBKDF2_ITERATIONS = 150_000;
+const PBKDF2_ITERATIONS = 100_000; // Cloudflare Workers WebCrypto hard cap
 const SESSION_TTL_DAYS = 7;
 
 const enc = new TextEncoder();
