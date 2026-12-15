@@ -12,6 +12,19 @@ export default {
       return new Response("Method Not Allowed", { status: 405 });
     }
 
-    return env.ASSETS.fetch(request);
+    let res = await env.ASSETS.fetch(request);
+
+    // Fallback: extensionless paths like /admin → try /admin.html
+    // (covers deployments whose asset layer does not map .html automatically)
+    if (res.status === 404 && request.method === "GET") {
+      const path = url.pathname;
+      const last = path.split("/").pop();
+      if (path !== "/" && !path.endsWith("/") && !last.includes(".")) {
+        const alt = await env.ASSETS.fetch(new Request(new URL(path + ".html", request.url), request));
+        if (alt.status !== 404) res = alt;
+      }
+    }
+
+    return res;
   },
 };
