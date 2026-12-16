@@ -5,7 +5,7 @@ import {
   state, $, esc, faNum, enNum, fmtToman, faDate, daysLeft, toast, copyText,
   closeOverlay, openOverlay, api, ApiError, loadSession, updateHeader, switchView,
   loadCatalog, loadCart, boot, setModules, requireLogin
-} from './core.js';
+} from './core.js?v=1';
 
 /* ============================================================
    Shared UI helpers
