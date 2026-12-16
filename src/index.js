@@ -99,12 +99,10 @@ async function servePage(req, env, pathname) {
     const res = await env.ASSETS.fetch(assetReq);
     if (res.status === 404) return null;
     const headers = new Headers(res.headers);
-    if (target === '/admin.html') {
-      headers.set('cache-control', 'no-store');
-      headers.set('robots', 'noindex, nofollow');
-    } else {
-      headers.set('cache-control', 'public, max-age=300');
-    }
+    // HTML is the cache-bust entry point: always fresh so it can point at
+    // versioned asset URLs (?v=N) after every deploy.
+    headers.set('cache-control', 'no-store');
+    if (target === '/admin.html') headers.set('robots', 'noindex, nofollow');
     return new Response(res.body, { status: res.status, headers });
   } catch {
     return null;
@@ -262,7 +260,10 @@ export default {
       const res = await env.ASSETS.fetch(req);
       const headers = new Headers(res.headers);
       if (pathname.startsWith('/assets/')) {
-        headers.set('cache-control', 'public, max-age=31536000, immutable');
+        // Filenames are mutable (app.js, admin.js …), so NEVER mark them
+        // immutable: a year-long immutable cache served stale JS against a
+        // new backend (404 on removed routes). 5-minute cache + ?v= in HTML.
+        headers.set('cache-control', 'public, max-age=300');
       } else if (!headers.get('cache-control')) {
         headers.set('cache-control', 'public, max-age=300');
       }
